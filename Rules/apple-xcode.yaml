@@ -1,0 +1,99 @@
+version: 1
+pack: apple-xcode
+ecosystem: Apple & Xcode
+rules:
+  - id: xcode-derived-data
+    name: Xcode DerivedData
+    ecosystem: Apple & Xcode
+    category: build_cache
+    description: Compiled intermediate object files, module caches, and Swift/ObjC build products regenerated automatically by Xcode.
+    risk: safe
+    defaultStaleDays: 0
+    match:
+      pathGlobs:
+        - "~/Library/Developer/Xcode/DerivedData/*"
+      excludedPaths:
+        - "**/ModuleCache.noindex"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "xcodebuild build (or Cmd+B in Xcode)"
+
+  - id: xcode-archives
+    name: Xcode Build Archives
+    ecosystem: Apple & Xcode
+    category: build_cache
+    description: Historical .xcarchive bundles containing release binaries and dSYMs. Keep archives required for App Store crash symbolication.
+    risk: moderate
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/Library/Developer/Xcode/Archives/*"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "xcodebuild archive"
+
+  - id: xcode-ios-device-support
+    name: Xcode iOS DeviceSupport Symbols
+    ecosystem: Apple & Xcode
+    category: build_cache
+    description: Cached debug symbols copied from connected iOS/iPadOS/watchOS devices. Xcode re-downloads symbols on next device attach.
+    risk: safe
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/Library/Developer/Xcode/iOS DeviceSupport/*"
+        - "~/Library/Developer/Xcode/watchOS DeviceSupport/*"
+        - "~/Library/Developer/Xcode/tvOS DeviceSupport/*"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "Reconnect physical device to Xcode"
+
+  - id: swiftpm-caches
+    name: Swift Package Manager Caches
+    ecosystem: Apple & Xcode
+    category: package_cache
+    description: Downloaded SwiftPM repository mirrors and source archive caches.
+    risk: safe
+    defaultStaleDays: 14
+    match:
+      pathGlobs:
+        - "~/Library/Caches/org.swift.swiftpm"
+        - "~/Library/org.swift.swiftpm/caches"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "swift package resolve"
+
+  - id: swiftpm-build-dir
+    name: Local SwiftPM .build Directories
+    ecosystem: Apple & Xcode
+    category: build_cache
+    description: Local Swift Package Manager build artifacts in stale projects.
+    risk: safe
+    defaultStaleDays: 14
+    match:
+      directoryNames:
+        - ".build"
+      requiredSiblingFiles:
+        - "Package.swift"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "swift build"
+
+  - id: xcode-unavailable-simulators
+    name: Unavailable CoreSimulator Devices
+    ecosystem: Apple & Xcode
+    category: simulator_runtime
+    description: Orphaned iOS/macOS simulator instances whose runtime versions are no longer installed in Xcode.
+    risk: safe
+    defaultStaleDays: 0
+    match:
+      pathGlobs: []
+    reclaimMethod: external_command
+    externalCheckCommand:
+      - "xcrun"
+      - "simctl"
+      - "list"
+      - "devices"
+      - "unavailable"
+      - "-j"
+    externalCleanCommand:
+      - "xcrun"
+      - "simctl"
+      - "delete"
+      - "unavailable"
+    rebuildHint: "xcrun simctl create"

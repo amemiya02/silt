@@ -1,0 +1,60 @@
+version: 1
+pack: package-managers-orphans
+ecosystem: Package Managers & Orphans
+rules:
+  - id: homebrew-download-cache
+    name: Homebrew Download Cache
+    ecosystem: Package Managers & Orphans
+    category: package_cache
+    description: Downloaded Homebrew bottle tarballs and cask DMG installers retained after installation.
+    risk: safe
+    defaultStaleDays: 0
+    match:
+      pathGlobs:
+        - "~/Library/Caches/Homebrew/downloads"
+        - "~/Library/Caches/Homebrew/Cask"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "brew fetch / brew reinstall"
+
+  - id: cocoapods-cache
+    name: CocoaPods Spec & Pod Download Cache
+    ecosystem: Package Managers & Orphans
+    category: package_cache
+    description: Cached CocoaPods framework archives in ~/Library/Caches/CocoaPods.
+    risk: safe
+    defaultStaleDays: 14
+    match:
+      pathGlobs:
+        - "~/Library/Caches/CocoaPods"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "pod install"
+
+  - id: orphaned-app-caches
+    name: Orphaned Application Caches
+    ecosystem: Package Managers & Orphans
+    category: orphaned_app_data
+    description: Stale ~/Library/Caches/<bundle-id> directories belonging to third-party applications that are no longer installed in /Applications or ~/Applications.
+    risk: moderate
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/Library/Caches/*"
+      orphanBundleCheck: true
+      minSizeBytes: 1048576
+    reclaimMethod: quarantine_delete
+    rebuildHint: "Recreated automatically if the application is reinstalled"
+
+  - id: orphaned-app-logs
+    name: Orphaned Application Logs
+    ecosystem: Package Managers & Orphans
+    category: orphaned_app_data
+    description: Stale ~/Library/Logs/<bundle-id> directories belonging to uninstalled third-party applications.
+    risk: safe
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/Library/Logs/*"
+      orphanBundleCheck: true
+      minSizeBytes: 524288
+    reclaimMethod: quarantine_delete
+    rebuildHint: "Diagnostic logs only; recreated automatically if app runs again"

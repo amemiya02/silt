@@ -1,0 +1,18 @@
+// Shared build settings for Silt.app across Local and Release configurations.
+PRODUCT_BUNDLE_IDENTIFIER = io.github.silt.app
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+CLANG_ENABLE_MODULES = YES
+COMBINE_HIDPI_IMAGES = YES
+
+GENERATE_INFOPLIST_FILE = NO
+INFOPLIST_FILE = Resources/Info.plist
+CODE_SIGN_ENTITLEMENTS = Resources/Silt.entitlements
+
+ENABLE_HARDENED_RUNTIME = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
+DEAD_CODE_STRIPPING = YES

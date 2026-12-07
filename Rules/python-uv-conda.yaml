@@ -1,0 +1,63 @@
+version: 1
+pack: python-uv-conda
+ecosystem: Python
+rules:
+  - id: python-venv
+    name: Stale Python Virtual Environments
+    ecosystem: Python
+    category: dependencies
+    description: Project-local Python virtualenvs (.venv / venv) in inactive repositories.
+    risk: moderate
+    defaultStaleDays: 21
+    match:
+      directoryNames:
+        - ".venv"
+        - "venv"
+      requiredSiblingFiles:
+        - "pyproject.toml"
+        - "requirements.txt"
+        - "setup.py"
+        - "setup.cfg"
+        - "Pipfile"
+        - "uv.lock"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "uv sync (or python3 -m venv .venv && pip install -r requirements.txt)"
+
+  - id: python-bytecode-and-tool-caches
+    name: Python Bytecode & Linter/Test Caches
+    ecosystem: Python
+    category: build_cache
+    description: Regenerated Python bytecode (__pycache__) and pytest/mypy/ruff analysis caches.
+    risk: safe
+    defaultStaleDays: 7
+    match:
+      directoryNames:
+        - "__pycache__"
+        - ".pytest_cache"
+        - ".mypy_cache"
+        - ".ruff_cache"
+      excludedPaths:
+        - "**/.venv/**"
+        - "**/venv/**"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "pytest / mypy / ruff (regenerated automatically)"
+
+  - id: python-uv-pip-caches
+    name: Global uv, pip, Poetry & Conda Wheel Caches
+    ecosystem: Python
+    category: package_cache
+    description: Downloaded wheel/sdist HTTP caches for uv, pip, Poetry, and Conda package tarballs.
+    risk: safe
+    defaultStaleDays: 14
+    match:
+      pathGlobs:
+        - "~/Library/Caches/pip"
+        - "~/Library/Caches/uv"
+        - "~/.cache/uv"
+        - "~/Library/Caches/pypoetry/cache"
+        - "~/miniconda3/pkgs"
+        - "~/anaconda3/pkgs"
+        - "~/miniforge3/pkgs"
+        - "/opt/homebrew/Caskroom/miniconda/base/pkgs"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "uv sync / pip install"

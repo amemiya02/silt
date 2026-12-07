@@ -1,0 +1,35 @@
+version: 1
+pack: rust-cargo
+ecosystem: Rust
+rules:
+  - id: rust-cargo-target
+    name: Rust Cargo target/ Build Directories
+    ecosystem: Rust
+    category: build_cache
+    description: Incremental compilation artifacts, rlibs, debug binaries, and proc-macro builds in stale Rust projects.
+    risk: safe
+    defaultStaleDays: 14
+    match:
+      directoryNames:
+        - "target"
+      requiredSiblingFiles:
+        - "Cargo.toml"
+      excludedPaths:
+        - "**/target/**/target"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "cargo build"
+
+  - id: rust-cargo-registry-cache
+    name: Cargo Registry Download Cache
+    ecosystem: Rust
+    category: package_cache
+    description: Downloaded .crate tarballs and unpacked crate sources in ~/.cargo/registry. Cargo re-fetches crates as needed.
+    risk: safe
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/.cargo/registry/cache"
+        - "~/.cargo/registry/src"
+        - "~/.cargo/git/checkouts"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "cargo fetch"

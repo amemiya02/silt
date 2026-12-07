@@ -1,0 +1,50 @@
+name: Silt
+options:
+  bundleIdPrefix: io.github.silt
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+packages:
+  Silt:
+    path: ..
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle.git
+    from: "2.6.0"
+
+configs:
+  Debug: debug
+  Release: release
+
+targets:
+  Silt:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Release.xcconfig
+    sources:
+      - path: Sources
+      - path: Resources/Assets.xcassets
+      - path: ../Rules
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: Silt
+        product: SiltCore
+      - package: Sparkle
+        product: Sparkle
+      - sdk: Quartz.framework
+      - sdk: AppKit.framework
+    settings:
+      base:
+        PRODUCT_NAME: Silt
+        PRODUCT_MODULE_NAME: SiltApp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    scheme:
+      testTargets: []
+      gatherCoverageData: false

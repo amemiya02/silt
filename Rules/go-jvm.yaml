@@ -1,0 +1,75 @@
+version: 1
+pack: go-jvm
+ecosystem: Go & JVM
+rules:
+  - id: go-build-cache
+    name: Go Compiler Build Cache
+    ecosystem: Go & JVM
+    category: build_cache
+    description: Cached compiled Go packages stored in ~/Library/Caches/go-build.
+    risk: safe
+    defaultStaleDays: 7
+    match:
+      pathGlobs:
+        - "~/Library/Caches/go-build"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "go build ./..."
+
+  - id: go-mod-download-cache
+    name: Go Module Download Cache
+    ecosystem: Go & JVM
+    category: package_cache
+    description: Downloaded Go module zip archives and extracted read-only module trees in ~/go/pkg/mod/cache.
+    risk: safe
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/go/pkg/mod/cache"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "go mod download"
+
+  - id: gradle-build-caches
+    name: Gradle Build & Transform Caches
+    ecosystem: Go & JVM
+    category: build_cache
+    description: Local Gradle build cache directories and Android/JVM transform caches under ~/.gradle/caches.
+    risk: safe
+    defaultStaleDays: 14
+    match:
+      pathGlobs:
+        - "~/.gradle/caches/build-cache-*"
+        - "~/.gradle/caches/transforms-*"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "./gradlew build"
+
+  - id: maven-local-repository-temp
+    name: Maven Temporary Download & Wrapper Caches
+    ecosystem: Go & JVM
+    category: package_cache
+    description: Maven wrapper distributions and Gradle wrapper zips that are re-downloaded automatically on demand.
+    risk: safe
+    defaultStaleDays: 30
+    match:
+      pathGlobs:
+        - "~/.m2/wrapper/dists"
+        - "~/.gradle/wrapper/dists"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "./mvnw compile / ./gradlew build"
+
+  - id: jvm-project-build-dirs
+    name: Stale Gradle / Maven Project Build Outputs
+    ecosystem: Go & JVM
+    category: build_cache
+    description: Compiled classes and JAR artifacts in inactive JVM projects.
+    risk: safe
+    defaultStaleDays: 21
+    match:
+      directoryNames:
+        - "build"
+      requiredSiblingFiles:
+        - "build.gradle"
+        - "build.gradle.kts"
+        - "settings.gradle"
+        - "settings.gradle.kts"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "./gradlew assemble"

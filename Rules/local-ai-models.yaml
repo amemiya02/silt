@@ -1,0 +1,47 @@
+version: 1
+pack: local-ai-models
+ecosystem: Local AI Models
+rules:
+  - id: ai-huggingface-hub
+    name: HuggingFace Hub Model Cache
+    ecosystem: Local AI Models
+    category: ai_model
+    description: Large downloaded transformer weights, safetensors, and tokenizers cached by HuggingFace Hub. Never auto-selected; check last access time before reclaiming.
+    risk: caution
+    defaultStaleDays: 30
+    preferAccessTime: true
+    match:
+      pathGlobs:
+        - "~/.cache/huggingface/hub/models--*"
+        - "~/.cache/huggingface/hub/datasets--*"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "Re-downloaded on next HuggingFace model load (huggingface-cli download)"
+
+  - id: ai-ollama-models
+    name: Ollama Local Model Blobs
+    ecosystem: Local AI Models
+    category: ai_model
+    description: Quantized LLM weights stored by Ollama. Review installed models and last access time before removing.
+    risk: caution
+    defaultStaleDays: 30
+    preferAccessTime: true
+    match:
+      pathGlobs:
+        - "~/.ollama/models/blobs/*"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "ollama pull <model>"
+
+  - id: ai-lmstudio-models
+    name: LM Studio GGUF / MLX Models
+    ecosystem: Local AI Models
+    category: ai_model
+    description: Local GGUF and Apple Silicon MLX model repositories managed by LM Studio.
+    risk: caution
+    defaultStaleDays: 30
+    preferAccessTime: true
+    match:
+      pathGlobs:
+        - "~/.cache/lm-studio/models/*"
+        - "~/.lmstudio/models/*"
+    reclaimMethod: quarantine_delete
+    rebuildHint: "Re-download model inside LM Studio"

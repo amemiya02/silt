@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spm-and-app:
+    name: Build & Test (Swift 6 SPM + Silt.app)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print macOS & Xcode toolchain info
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run full SiltCore APFS test suite
+        run: swift test --parallel
+
+      - name: Build release silt CLI
+        run: swift build -c release --product silt
+
+      - name: Smoke-test silt CLI
+        run: |
+          SILT_BIN="$(swift build -c release --show-bin-path)/silt"
+          "$SILT_BIN" --version
+          "$SILT_BIN" rules validate Rules
+          "$SILT_BIN" doctor
+          "$SILT_BIN" scan . --stale-days 0 --min-size 0 --format json > /tmp/silt_scan.json
+          python3 -c "import json; d = json.load(open('/tmp/silt_scan.json')); assert len(d['roots']) == 1"
+          "$SILT_BIN" snapshots list
+
+      - name: Verify zero stubs or placeholders in production targets
+        run: |
+          ! grep -rnE 'TODO|FIXME|fatalError\("Not implemented' Sources App/Sources
+
+      - name: Generate App/Silt.xcodeproj with XcodeGen
+        run: cd App && xcodegen generate
+
+      - name: Build unsigned Silt.app
+        run: |
+          xcodebuild \
+            -project App/Silt.xcodeproj \
+            -scheme Silt \
+            -configuration Debug \
+            -derivedDataPath build/DerivedData \
+            -packageAuthorizationProvider netrc \
+            CODE_SIGNING_ALLOWED=NO \
+            build

@@ -1,0 +1,34 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Xcode & XcodeGen generated artifacts
+App/Silt.xcodeproj/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.dmg
+*.pkg
+
+# Local signing overrides (never commit personal Team IDs)
+App/Config/LocalOverride.xcconfig
+
+# macOS metadata & editor artifacts
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*~
+.vscode/
+.idea/
+
+# Runtime databases & temporary test outputs
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

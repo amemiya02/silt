@@ -1,0 +1,230 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (e.g. 0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Universal Build, Notarize, DMG, Sparkle & Homebrew
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: meta
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run full test suite before releasing
+        run: swift test
+
+      - name: Build Universal silt CLI (arm64 + x86_64)
+        run: |
+          swift build -c release --arch arm64 --arch x86_64 --product silt
+          BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+          lipo -info "${BIN_DIR}/silt"
+          mkdir -p dist/cli-stage/bin dist/cli-stage/share/silt
+          cp "${BIN_DIR}/silt" dist/cli-stage/bin/silt
+          cp -R Rules dist/cli-stage/share/silt/Rules
+          cp LICENSE README.md dist/cli-stage/
+          tar -czf "dist/silt-${{ steps.meta.outputs.version }}-macos-universal.tar.gz" -C dist/cli-stage .
+          rm -rf dist/cli-stage
+
+      - name: Configure Apple Developer ID signing keychain (if secrets present)
+        id: signing
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+        run: |
+          if [ -n "$MACOS_CERT_P12" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            KEYCHAIN_PATH="${RUNNER_TEMP}/silt-signing.keychain-db"
+            KEYCHAIN_PW="$(uuidgen)"
+            security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+            echo "$MACOS_CERT_P12" | base64 --decode > "${RUNNER_TEMP}/cert.p12"
+            security import "${RUNNER_TEMP}/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+            security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+            rm -f "${RUNNER_TEMP}/cert.p12"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate Xcode project and archive Universal Silt.app
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+          SPARKLE_PUBLIC_ED_KEY: ${{ secrets.SPARKLE_PUBLIC_ED_KEY }}
+        run: |
+          if [ -n "$SPARKLE_PUBLIC_ED_KEY" ]; then
+            /usr/libexec/PlistBuddy -c "Set :SUPublicEDKey ${SPARKLE_PUBLIC_ED_KEY}" App/Resources/Info.plist
+            /usr/libexec/PlistBuddy -c "Set :SUEnableAutomaticChecks true" App/Resources/Info.plist
+          fi
+          cd App && xcodegen generate && cd ..
+
+          EXTRA_SIGN_ARGS=()
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            EXTRA_SIGN_ARGS+=(
+              "DEVELOPMENT_TEAM=${APPLE_TEAM_ID}"
+              "CODE_SIGN_IDENTITY=${CODE_SIGN_IDENTITY:-Developer ID Application}"
+            )
+          fi
+
+          xcodebuild \
+            -project App/Silt.xcodeproj \
+            -scheme Silt \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            -archivePath build/Silt.xcarchive \
+            -packageAuthorizationProvider netrc \
+            MARKETING_VERSION="${{ steps.meta.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            "${EXTRA_SIGN_ARGS[@]}" \
+            archive
+
+          mkdir -p dist
+          cp -R build/Silt.xcarchive/Products/Applications/Silt.app dist/Silt.app
+          lipo -info dist/Silt.app/Contents/MacOS/Silt
+
+      - name: Package Universal DMG
+        env:
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+        run: |
+          DMG_PATH="dist/Silt-${{ steps.meta.outputs.version }}-universal.dmg"
+          mkdir -p dist/dmg-stage
+          cp -R dist/Silt.app dist/dmg-stage/Silt.app
+          ln -s /Applications dist/dmg-stage/Applications
+          hdiutil create \
+            -volname "Silt ${{ steps.meta.outputs.version }}" \
+            -srcfolder dist/dmg-stage \
+            -ov \
+            -format UDZO \
+            "$DMG_PATH"
+          rm -rf dist/dmg-stage
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            codesign --force --timestamp --sign "${CODE_SIGN_IDENTITY:-Developer ID Application}" "$DMG_PATH"
+          fi
+
+      - name: Notarize and staple DMG with Apple notarytool
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          DMG_PATH="dist/Silt-${{ steps.meta.outputs.version }}-universal.dmg"
+          xcrun notarytool submit "$DMG_PATH" \
+            --apple-id "$APPLE_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" \
+            --wait
+          xcrun stapler staple "$DMG_PATH"
+          xcrun stapler validate "$DMG_PATH"
+
+      - name: Generate Sparkle 2 appcast.xml (when EdDSA signing key is provided)
+        if: env.SPARKLE_EDDSA_KEY != ''
+        env:
+          SPARKLE_EDDSA_KEY: ${{ secrets.SPARKLE_EDDSA_KEY }}
+        run: |
+          SPARKLE_BIN_DIR="$(find build/DerivedData/SourcePackages/artifacts -type d -name bin | head -n 1)"
+          if [ -n "$SPARKLE_BIN_DIR" ] && [ -x "${SPARKLE_BIN_DIR}/generate_appcast" ]; then
+            mkdir -p dist/appcast-stage
+            cp "dist/Silt-${{ steps.meta.outputs.version }}-universal.dmg" dist/appcast-stage/
+            echo "$SPARKLE_EDDSA_KEY" | "${SPARKLE_BIN_DIR}/generate_appcast" \
+              --ed-key-file - \
+              --download-url-prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.meta.outputs.tag }}/" \
+              dist/appcast-stage
+            cp dist/appcast-stage/appcast.xml dist/appcast.xml
+            rm -rf dist/appcast-stage
+          fi
+
+      - name: Generate SHA256SUMS, Homebrew Cask, and Homebrew Formula
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          DMG_FILE="Silt-${VERSION}-universal.dmg"
+          CLI_FILE="silt-${VERSION}-macos-universal.tar.gz"
+          (cd dist && shasum -a 256 "$DMG_FILE" "$CLI_FILE" > SHA256SUMS.txt)
+          DMG_SHA="$(shasum -a 256 "dist/${DMG_FILE}" | awk '{print $1}')"
+          CLI_SHA="$(shasum -a 256 "dist/${CLI_FILE}" | awk '{print $1}')"
+
+          cat > dist/silt.rb <<EOF
+          cask "silt" do
+            version "${VERSION}"
+            sha256 "${DMG_SHA}"
+
+            url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${DMG_FILE}"
+            name "Silt"
+            desc "APFS disk space radar and developer artifact reclamation tool"
+            homepage "https://github.com/${GITHUB_REPOSITORY}"
+
+            depends_on macos: ">= :sonoma"
+
+            app "Silt.app"
+
+            zap trash: [
+              "~/Library/Application Support/Silt",
+              "~/Library/Caches/io.github.silt.app",
+              "~/Library/Preferences/io.github.silt.app.plist",
+            ]
+          end
+          EOF
+
+          cat > dist/silt-cli.rb <<EOF
+          class SiltCli < Formula
+            desc "APFS disk space radar and developer artifact reclamation CLI"
+            homepage "https://github.com/${GITHUB_REPOSITORY}"
+            url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${CLI_FILE}"
+            sha256 "${CLI_SHA}"
+            license "MIT"
+
+            depends_on :macos
+
+            def install
+              bin.install "bin/silt"
+              (share/"silt").install "share/silt/Rules"
+            end
+
+            test do
+              assert_match version.to_s, shell_output("#{bin}/silt --version")
+            end
+          end
+          EOF
+
+      - name: Publish GitHub Release artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/Silt-*.dmg
+            dist/silt-*-macos-universal.tar.gz
+            dist/SHA256SUMS.txt
+            dist/silt.rb
+            dist/silt-cli.rb
+            dist/appcast.xml
