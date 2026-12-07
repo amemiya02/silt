@@ -39,7 +39,10 @@ public enum RiskFilter: String, CaseIterable, Identifiable, Sendable {
 @Observable
 public final class WorkbenchState {
     // Navigation & Filtering
-    public var selectedTab: WorkbenchTab = .smartReclaim
+    /// Remembered across launches (also settable with `-SiltSelectedTab "Space Radar"` on the command line).
+    public var selectedTab: WorkbenchTab = WorkbenchTab(rawValue: UserDefaults.standard.string(forKey: "SiltSelectedTab") ?? "") ?? .smartReclaim {
+        didSet { UserDefaults.standard.set(selectedTab.rawValue, forKey: "SiltSelectedTab") }
+    }
     public var searchQuery: String = ""
     public var riskFilter: RiskFilter = .all
     public var showOnlyStale: Bool = false
@@ -50,7 +53,7 @@ public final class WorkbenchState {
     public var volumeMetrics: APFSVolumeMetrics?
     public var fdaStatus: FullDiskAccessStatus = .unknown
     public var showFDASheet: Bool = false
-    public var lastScanSummaryText: String = "Ready to scan"
+    public var lastScanSummaryText: String = String(localized: "Ready to scan")
     public var reclaimablePhysicalTotal: UInt64 = 0
     public var safeStaleReclaimableTotal: UInt64 = 0
 
@@ -70,6 +73,11 @@ public final class WorkbenchState {
     public var auditEntries: [AuditLogEntry] = []
     public var activePurgeProgress: PurgeProgressSnapshot?
     public var isPurging: Bool = false
+    /// True while a quarantine / trash run is in flight; reclaim buttons disable so a second click can't race it.
+    public var isReclaiming: Bool = false
+    private var purgingBatchID: String?
+    /// Bumped by every startScan(); a superseded scan task must not touch shared scan state.
+    private var scanGeneration = 0
 
     // Feedback & Alerts
     public var statusMessage: String?
@@ -94,7 +102,7 @@ public final class WorkbenchState {
             self.store = db
             self.quarantineManager = QuarantineManager(store: db)
         } catch {
-            self.errorMessage = "Failed to open Silt SQLite store: \(error.localizedDescription)"
+            self.errorMessage = String(localized: "Failed to open Silt SQLite store: \(error.localizedDescription)")
         }
 
         refreshFDAStatus()
@@ -125,6 +133,7 @@ public final class WorkbenchState {
         isWorkbenchOpen = false
         scanTask?.cancel()
         scanTask = nil
+        isScanning = false
         stopFSEventsWatcher()
 
         // Drop heavy arena and treemap structures to keep resident memory minimal (~15-20 MB)
@@ -135,6 +144,8 @@ public final class WorkbenchState {
         if ruleHits.count > 12 {
             // Keep only top summary hits for the Menu Bar sentinel popover
             ruleHits = Array(ruleHits.prefix(12))
+            // Totals must describe the retained hits, or Quick Quarantine advertises bytes it won't touch.
+            recomputeTotals()
         }
 
         NSApp.setActivationPolicy(.accessory)
@@ -169,8 +180,8 @@ public final class WorkbenchState {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a workspace or volume directory to inspect with Silt."
-        panel.prompt = "Scan Folder"
+        panel.message = String(localized: "Choose a workspace or volume directory to inspect with Silt.")
+        panel.prompt = String(localized: "Scan Folder")
         if panel.runModal() == .OK, let url = panel.url {
             scanRootPath = url.path
             startScan(path: url.path)
@@ -181,6 +192,8 @@ public final class WorkbenchState {
         let targetPath = path ?? scanRootPath
         scanRootPath = targetPath
         scanTask?.cancel()
+        scanGeneration &+= 1
+        let generation = scanGeneration
         errorMessage = nil
         isScanning = true
         scanProgress = nil
@@ -189,11 +202,20 @@ public final class WorkbenchState {
         let targetCanonical = DarwinBridge.canonicalPath(for: (targetPath as NSString).expandingTildeInPath)
         let includeGlobal = (targetCanonical == homeCanonical || targetCanonical == "/")
 
+        // Without Full Disk Access, descending into these makes macOS prompt per folder (or per app container).
+        // Excluding them only skips descent below a home/volume-wide root; choosing one of them directly still scans it.
+        var scanOptions = ScanOptions()
+        if fdaStatus != .granted {
+            for rel in ["Desktop", "Documents", "Downloads", "Library/Mobile Documents", "Library/Containers", "Library/Group Containers"] {
+                scanOptions.excludedAbsolutePaths.insert("\(homeCanonical)/\(rel)")
+            }
+        }
+
         scanTask = Task { [weak self] in
             guard let self else { return }
             do {
                 var completedArena: ScanArena?
-                for try await event in scanner.scanStream(rootPath: targetPath) {
+                for try await event in scanner.scanStream(rootPath: targetPath, options: scanOptions) {
                     if Task.isCancelled { return }
                     switch event {
                     case .progress(let prog):
@@ -203,8 +225,9 @@ public final class WorkbenchState {
                     }
                 }
 
+                // A cancelled task was usually superseded by a newer scan that now owns isScanning.
                 guard let builtArena = completedArena, !Task.isCancelled else {
-                    self.isScanning = false
+                    if self.scanGeneration == generation { self.isScanning = false }
                     return
                 }
 
@@ -228,7 +251,8 @@ public final class WorkbenchState {
                 self.ruleHits = hits
                 self.selectedHitIDs = Set(hits.filter(\.defaultSelected).map(\.id))
                 self.recomputeTotals()
-                self.lastScanSummaryText = "\(ByteFormatter.format(builtArena.totalPhysicalBytes)) scanned in \(String(format: "%.2fs", builtArena.scanDurationSeconds))"
+                let duration = builtArena.scanDurationSeconds.formatted(.number.precision(.fractionLength(2)))
+                self.lastScanSummaryText = String(localized: "\(ByteFormatter.format(builtArena.totalPhysicalBytes)) scanned in \(duration)s")
                 self.isScanning = false
 
                 if let store = self.store {
@@ -237,8 +261,9 @@ public final class WorkbenchState {
                 await self.refreshVolumeMetrics()
                 self.startFSEventsWatcher(rootPath: builtArena.rootPath)
             } catch is CancellationError {
-                self.isScanning = false
+                if self.scanGeneration == generation { self.isScanning = false }
             } catch {
+                guard self.scanGeneration == generation else { return }
                 self.isScanning = false
                 self.errorMessage = error.localizedDescription
             }
@@ -275,7 +300,8 @@ public final class WorkbenchState {
     // MARK: - Filtering & Selection
 
     public var filteredRuleHits: [RuleHit] {
-        ruleHits.filter { hit in
+        let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return ruleHits.filter { hit in
             if showOnlyStale && !hit.isStaleEnough { return false }
             switch riskFilter {
             case .all: break
@@ -283,7 +309,6 @@ public final class WorkbenchState {
             case .moderate: if hit.risk != .moderate { return false }
             case .caution: if hit.risk != .caution { return false }
             }
-            let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             if !q.isEmpty {
                 let matches = hit.displayName.lowercased().contains(q)
                     || hit.ruleName.lowercased().contains(q)
@@ -295,8 +320,9 @@ public final class WorkbenchState {
         }
     }
 
+    /// Only hits the current risk/stale/search filters show: a filtered-away selection is never reclaimed unseen.
     public var selectedHits: [RuleHit] {
-        ruleHits.filter { selectedHitIDs.contains($0.id) && !$0.isLocked && !$0.isProtected }
+        filteredRuleHits.filter { selectedHitIDs.contains($0.id) && !$0.isLocked && !$0.isProtected }
     }
 
     public var selectedPhysicalTotal: UInt64 {
@@ -331,7 +357,7 @@ public final class WorkbenchState {
     public func quickQuarantineSafeStale() async {
         let safeStale = ruleHits.filter(\.defaultSelected)
         guard !safeStale.isEmpty else {
-            statusMessage = "No safe stale items ready for quick quarantine."
+            statusMessage = String(localized: "No safe stale items ready for quick quarantine.")
             return
         }
         await executeReclaim(hits: safeStale, moveToTrash: false, note: "Menu Bar Quick Quarantine")
@@ -345,7 +371,7 @@ public final class WorkbenchState {
                 targets: [QuarantineTarget(path: path, ruleID: "manual-radar", physicalBytes: physicalBytes)],
                 note: "Quarantined from Space Radar"
             )
-            statusMessage = "Quarantined \((path as NSString).lastPathComponent) (Batch \(String(batch.batchID.prefix(8))))."
+            statusMessage = String(localized: "Quarantined \((path as NSString).lastPathComponent) (Batch \(String(batch.batchID.prefix(8)))).")
             await refreshQuarantineAndAudit()
             await refreshVolumeMetrics()
             if isWorkbenchOpen {
@@ -357,32 +383,59 @@ public final class WorkbenchState {
     }
 
     private func executeReclaim(hits: [RuleHit], moveToTrash: Bool, note: String) async {
-        guard let manager = quarantineManager, let store else { return }
+        guard let manager = quarantineManager, let store, !isReclaiming else { return }
+        isReclaiming = true
+        defer { isReclaiming = false }
         errorMessage = nil
+        statusMessage = nil
 
         let fileHits = hits.filter { $0.reclaimMethod == .quarantineDelete }
-        let cmdHits = hits.filter { $0.reclaimMethod == .externalCommand }
+        // "Move to Trash" only moves files; it must never run external clean commands under that label.
+        let cmdHits = moveToTrash ? [] : hits.filter { $0.reclaimMethod == .externalCommand }
 
         var reclaimedIDs = Set<String>()
+        var skippedIDs = Set<String>()
         var totalReclaimed: UInt64 = 0
 
         do {
             if !fileHits.isEmpty {
-                let targets = fileHits.map {
-                    QuarantineTarget(
+                // Pre-flight every target on its own, off the main actor: one item that got locked or
+                // deleted since the scan must be skipped, not abort the whole batch (the engine's batch
+                // pre-flight is all-or-nothing by design).
+                let lockIndex = try await ProcessLockIndex.captureLive(excludeSelf: true)
+                let candidates = fileHits.map {
+                    ($0.id, QuarantineTarget(
                         path: $0.path,
                         ruleID: $0.ruleID,
                         physicalBytes: $0.physicalBytes,
                         logicalBytes: $0.logicalBytes
-                    )
+                    ))
                 }
-                if moveToTrash {
-                    totalReclaimed &+= try await manager.moveToTrash(targets: targets)
-                } else {
-                    let batch = try await manager.quarantine(targets: targets, note: note)
-                    totalReclaimed &+= batch.physicalBytesUInt64
+                let (ready, blocked) = await Task.detached {
+                    var ok: [(String, QuarantineTarget)] = []
+                    var bad: [String] = []
+                    for (id, target) in candidates {
+                        do {
+                            try manager.verifyPreFlight(targets: [target], lockIndex: lockIndex)
+                            ok.append((id, target))
+                        } catch {
+                            bad.append(id)
+                        }
+                    }
+                    return (ok, bad)
+                }.value
+                skippedIDs.formUnion(blocked)
+
+                let targets = ready.map(\.1)
+                if !targets.isEmpty {
+                    if moveToTrash {
+                        totalReclaimed &+= try await manager.moveToTrash(targets: targets, precomputedLockIndex: lockIndex)
+                    } else {
+                        let batch = try await manager.quarantine(targets: targets, note: note, precomputedLockIndex: lockIndex)
+                        totalReclaimed &+= batch.physicalBytesUInt64
+                    }
+                    for (id, _) in ready { reclaimedIDs.insert(id) }
                 }
-                for hit in fileHits { reclaimedIDs.insert(hit.id) }
             }
 
             for cmdHit in cmdHits {
@@ -403,22 +456,31 @@ public final class WorkbenchState {
                     reclaimedIDs.insert(cmdHit.id)
                     totalReclaimed &+= cmdHit.physicalBytes
                 } else {
-                    errorMessage = "Command failed: \(output.stderr)"
+                    errorMessage = String(localized: "Command failed: \(output.stderr)")
                 }
             }
 
-            ruleHits.removeAll { reclaimedIDs.contains($0.id) }
-            selectedHitIDs.subtract(reclaimedIDs)
-            recomputeTotals()
-            statusMessage = moveToTrash
-                ? "Moved \(reclaimedIDs.count) item(s) (\(ByteFormatter.format(totalReclaimed))) to Trash."
-                : "Quarantined \(reclaimedIDs.count) item(s) (\(ByteFormatter.format(totalReclaimed))). Undo anytime in Quarantine Vault."
-
-            await refreshQuarantineAndAudit()
-            await refreshVolumeMetrics()
+            var summary = moveToTrash
+                ? String(localized: "Moved \(reclaimedIDs.count) item(s) (\(ByteFormatter.format(totalReclaimed))) to Trash.")
+                : String(localized: "Quarantined \(reclaimedIDs.count) item(s) (\(ByteFormatter.format(totalReclaimed))). Undo anytime in Quarantine Vault.")
+            if !skippedIDs.isEmpty {
+                summary += " " + String(localized: "Skipped \(skippedIDs.count) item(s) that are now locked, missing, or protected.")
+            }
+            statusMessage = summary
         } catch {
             errorMessage = error.localizedDescription
+            // A failure midway (e.g. the Nth Trash move) leaves earlier items already moved: drop hits whose path is gone.
+            for hit in fileHits where !FileManager.default.fileExists(atPath: hit.path) {
+                reclaimedIDs.insert(hit.id)
+            }
         }
+
+        ruleHits.removeAll { reclaimedIDs.contains($0.id) }
+        // Deselect skipped items too, so retrying doesn't trip over the same blocked paths.
+        selectedHitIDs.subtract(reclaimedIDs.union(skippedIDs))
+        recomputeTotals()
+        await refreshQuarantineAndAudit()
+        await refreshVolumeMetrics()
     }
 
     // MARK: - Quarantine Vault Actions
@@ -446,9 +508,13 @@ public final class WorkbenchState {
         errorMessage = nil
         do {
             let summary = try await manager.restore(batchID: batchID)
-            statusMessage = "Restored \(summary.itemsRestored) item(s) (\(ByteFormatter.format(summary.bytesRestored)))."
+            statusMessage = String(localized: "Restored \(summary.itemsRestored) item(s) (\(ByteFormatter.format(summary.bytesRestored))).")
             await refreshQuarantineAndAudit()
             await refreshVolumeMetrics()
+            // Restored artifacts are reclaimable again; rescan so Smart Reclaim and totals reflect them.
+            if isWorkbenchOpen && !isScanning {
+                startScan(path: scanRootPath)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -458,9 +524,11 @@ public final class WorkbenchState {
         guard let manager = quarantineManager else { return }
         errorMessage = nil
         isPurging = true
+        purgingBatchID = batchID
         activePurgeProgress = nil
         defer {
             isPurging = false
+            purgingBatchID = nil
             activePurgeProgress = nil
         }
 
@@ -471,8 +539,8 @@ public final class WorkbenchState {
                 }
             }
             statusMessage = summary.wasCancelled
-                ? "Purge paused/cancelled (\(summary.filesDeleted) files removed so far)."
-                : "Purged \(summary.filesDeleted) files (\(ByteFormatter.format(summary.bytesFreed)) freed)."
+                ? String(localized: "Purge paused/cancelled (\(summary.filesDeleted) files removed so far).")
+                : String(localized: "Purged \(summary.filesDeleted) files (\(ByteFormatter.format(summary.bytesFreed)) freed).")
             await refreshQuarantineAndAudit()
             await refreshVolumeMetrics()
         } catch {
@@ -481,7 +549,8 @@ public final class WorkbenchState {
     }
 
     public func cancelActivePurge() {
-        if let batchID = activePurgeProgress?.batchID {
+        // Keyed off the batch we started, not the first progress callback (which may not have arrived yet).
+        if let batchID = purgingBatchID {
             quarantineManager?.cancelPurge(batchID: batchID)
         }
     }
@@ -501,11 +570,11 @@ public final class WorkbenchState {
                     detail: output.isEmpty ? "Thinned local snapshots" : output
                 )
             )
-            statusMessage = "Requested APFS local snapshot thinning (\(ByteFormatter.format(bytes)))."
+            statusMessage = String(localized: "Requested APFS local snapshot thinning (\(ByteFormatter.format(bytes))).")
             await refreshVolumeMetrics()
             await refreshQuarantineAndAudit()
         } catch SnapshotAdminError.userCancelled {
-            statusMessage = "Snapshot thinning cancelled."
+            statusMessage = String(localized: "Snapshot thinning cancelled.")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -527,11 +596,11 @@ public final class WorkbenchState {
                     detail: output.isEmpty ? "Deleted local snapshot" : output
                 )
             )
-            statusMessage = "Deleted snapshot \(snapshot.name)."
+            statusMessage = String(localized: "Deleted snapshot \(snapshot.name).")
             await refreshVolumeMetrics()
             await refreshQuarantineAndAudit()
         } catch SnapshotAdminError.userCancelled {
-            statusMessage = "Snapshot deletion cancelled."
+            statusMessage = String(localized: "Snapshot deletion cancelled.")
         } catch {
             errorMessage = error.localizedDescription
         }

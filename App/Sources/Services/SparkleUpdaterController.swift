@@ -1,45 +1,106 @@
+import AppKit
 import Foundation
 import Observation
 import Sparkle
 
-/// Wraps Sparkle 2 `SPUStandardUpdaterController`.
-/// In Ad-Hoc local contributor builds without a configured `SUPublicEDKey`, initializes safely
-/// without starting automatic background update checks or presenting startup error alerts.
+/// Wraps Sparkle 2 `SPUStandardUpdaterController`: background checks, download, install & relaunch.
+///
+/// Silt is a menu bar (accessory) app, so scheduled updates use Sparkle's *gentle reminders*: instead of
+/// popping an alert over whatever the user is doing, a found update is surfaced in the menu bar popover
+/// and in Settings, and Sparkle's window opens when the user chooses to install it.
 @MainActor
 @Observable
-public final class SparkleUpdaterController {
-    public private(set) var isConfiguredForReleases: Bool = false
-    public private(set) var canCheckForUpdates: Bool = false
+public final class SparkleUpdaterController: NSObject {
+    public private(set) var isConfiguredForReleases = false
+    public private(set) var canCheckForUpdates = false
+    /// Version string of an update found by a background check that the user hasn't looked at yet.
+    public private(set) var pendingUpdateVersion: String?
+    public private(set) var lastUpdateCheckDate: Date?
 
-    private let controller: SPUStandardUpdaterController
-    private var canCheckObservation: NSKeyValueObservation?
+    public var automaticallyChecksForUpdates: Bool {
+        get { access(keyPath: \.automaticallyChecksForUpdates); return controller?.updater.automaticallyChecksForUpdates ?? false }
+        set { withMutation(keyPath: \.automaticallyChecksForUpdates) { controller?.updater.automaticallyChecksForUpdates = newValue } }
+    }
 
-    public init() {
-        let publicKey = (Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let feedURL = (Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let configured = !publicKey.isEmpty && !feedURL.isEmpty
-        self.isConfiguredForReleases = configured
+    public var automaticallyDownloadsUpdates: Bool {
+        get { access(keyPath: \.automaticallyDownloadsUpdates); return controller?.updater.automaticallyDownloadsUpdates ?? false }
+        set { withMutation(keyPath: \.automaticallyDownloadsUpdates) { controller?.updater.automaticallyDownloadsUpdates = newValue } }
+    }
 
-        self.controller = SPUStandardUpdaterController(
-            startingUpdater: configured,
-            updaterDelegate: nil,
-            userDriverDelegate: nil
-        )
+    public var currentVersion: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
 
-        self.canCheckForUpdates = configured && controller.updater.canCheckForUpdates
-        self.canCheckObservation = controller.updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] _, change in
-            let available = change.newValue ?? false
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.canCheckForUpdates = self.isConfiguredForReleases && available
-            }
+    @ObservationIgnored private var controller: SPUStandardUpdaterController?
+    @ObservationIgnored private var observations: [NSKeyValueObservation] = []
+
+    override public init() {
+        super.init()
+        let info = Bundle.main.infoDictionary
+        let publicKey = (info?["SUPublicEDKey"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let feedURL = (info?["SUFeedURL"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        isConfiguredForReleases = !publicKey.isEmpty && !feedURL.isEmpty
+        guard isConfiguredForReleases else { return }
+
+        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: self)
+        self.controller = controller
+        let updater = controller.updater
+        canCheckForUpdates = updater.canCheckForUpdates
+        lastUpdateCheckDate = updater.lastUpdateCheckDate
+        observations = [
+            updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] updater, _ in
+                let value = updater.canCheckForUpdates
+                Task { @MainActor in self?.canCheckForUpdates = value }
+            },
+            updater.observe(\.lastUpdateCheckDate, options: [.new]) { [weak self] updater, _ in
+                let value = updater.lastUpdateCheckDate
+                Task { @MainActor in self?.lastUpdateCheckDate = value }
+            },
+        ]
+    }
+
+    /// User-initiated check. Also the way to act on a pending gentle reminder: Sparkle shows the found update.
+    public func checkForUpdates() {
+        guard let controller else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        controller.checkForUpdates(nil)
+    }
+}
+
+extension SparkleUpdaterController: SPUUpdaterDelegate {
+    nonisolated public func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
+        #if DEBUG
+        // Local debug builds never check in the background; "Check for Updates…" still works for testing.
+        if updateCheck == .updatesInBackground {
+            throw NSError(domain: "io.github.silt.app", code: 1, userInfo: [NSLocalizedDescriptionKey: "Background update checks are disabled in Debug builds."])
+        }
+        #endif
+    }
+}
+
+extension SparkleUpdaterController: SPUStandardUserDriverDelegate {
+    nonisolated public var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    nonisolated public func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        // Only let Sparkle open its window right away when it wouldn't steal focus (e.g. just after launch).
+        immediateFocus
+    }
+
+    nonisolated public func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        let version = update.displayVersionString
+        Task { @MainActor in
+            if !handleShowingUpdate { self.pendingUpdateVersion = version }
         }
     }
 
-    public func checkForUpdates() {
-        guard isConfiguredForReleases else { return }
-        controller.checkForUpdates(nil)
+    nonisolated public func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        Task { @MainActor in self.pendingUpdateVersion = nil }
+    }
+
+    nonisolated public func standardUserDriverWillFinishUpdateSession() {
+        Task { @MainActor in self.pendingUpdateVersion = nil }
     }
 }

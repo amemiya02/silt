@@ -100,27 +100,27 @@ private struct ArenaOutlineRepresentable: NSViewRepresentable {
         outline.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
 
         let nameCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
-        nameCol.title = "Name"
+        nameCol.title = String(localized: "Name")
         nameCol.width = 420
         nameCol.minWidth = 220
 
         let physCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("physical"))
-        physCol.title = "Physical (APFS)"
+        physCol.title = String(localized: "Physical (APFS)")
         physCol.width = 125
         physCol.minWidth = 95
 
         let logCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("logical"))
-        logCol.title = "Logical"
+        logCol.title = String(localized: "Logical")
         logCol.width = 115
         logCol.minWidth = 90
 
         let filesCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("files"))
-        filesCol.title = "Files"
+        filesCol.title = String(localized: "Files")
         filesCol.width = 90
         filesCol.minWidth = 65
 
         let shareCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("share"))
-        shareCol.title = "% of Parent"
+        shareCol.title = String(localized: "Share of Parent")
         shareCol.width = 95
         shareCol.minWidth = 75
 
@@ -257,7 +257,7 @@ private struct ArenaOutlineRepresentable: NSViewRepresentable {
                 cell.textField?.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
                 cell.textField?.textColor = node.isSparse ? .systemOrange : .secondaryLabelColor
             case "files":
-                cell.textField?.stringValue = node.isDirectory ? "\(node.subtreeFileCount)" : "1"
+                cell.textField?.stringValue = node.isDirectory ? node.subtreeFileCount.formatted() : "1"
                 cell.textField?.alignment = .right
                 cell.textField?.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
                 cell.textField?.textColor = .secondaryLabelColor

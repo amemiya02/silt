@@ -12,7 +12,7 @@ struct FDABannerView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Full Disk Access Not Yet Granted")
                     .font(.callout.weight(.semibold))
-                Text("Enable Full Disk Access so Silt can inspect ~/Library caches, Xcode DerivedData, and container disk metadata accurately.")
+                Text("Until then, scans skip Desktop, Documents, Downloads, iCloud Drive and app containers to avoid permission prompts. Pick one as the scan folder to include it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -104,7 +104,7 @@ struct OnboardingFDAView: View {
         }
     }
 
-    private var statusSubtitle: String {
+    private var statusSubtitle: LocalizedStringKey {
         switch state.fdaStatus {
         case .granted: return "Permission granted — full APFS and ~/Library inspection active."
         case .denied: return "Currently restricted — some ~/Library and container caches cannot be read."
@@ -112,7 +112,7 @@ struct OnboardingFDAView: View {
         }
     }
 
-    private func bullet(_ text: String) -> some View {
+    private func bullet(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)

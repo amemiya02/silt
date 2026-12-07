@@ -194,9 +194,9 @@ struct GhostSpaceView: View {
 }
 
 private struct MetricTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
-    let subtitle: String
+    let subtitle: LocalizedStringKey
     let accent: Color
 
     var body: some View {

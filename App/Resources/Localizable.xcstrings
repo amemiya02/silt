@@ -1,0 +1,2018 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (%@)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "%@ artifact matches across %lld ecosystems • %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 项匹配，覆盖 %2$lld 个生态 • %3$@"
+          }
+        }
+      }
+    },
+    "%@ files unlinked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除 %@ 个文件"
+          }
+        }
+      }
+    },
+    "%@ files, %@ dirs unlinked • %@ freed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除 %1$@ 个文件、%2$@ 个目录 • 释放 %3$@"
+          }
+        }
+      }
+    },
+    "%@ free": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用 %@"
+          }
+        }
+      }
+    },
+    "%@ item(s) selected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %@ 项"
+          }
+        }
+      }
+    },
+    "%@ physical • %u files": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理占用 %1$@ • %2$u 个文件"
+          }
+        }
+      }
+    },
+    "%@ purgeable • %lld snap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可清除 %1$@ • %2$lld 个快照"
+          }
+        }
+      }
+    },
+    "%@ safe": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全 %@"
+          }
+        }
+      }
+    },
+    "%@ scanned in %@s": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已扫描 %1$@，用时 %2$@ 秒"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld GB": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld GB"
+          }
+        }
+      }
+    },
+    "%lld item(s) • Quarantined %@%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld 项 • 隔离于 %2$@%3$@"
+          }
+        }
+      }
+    },
+    "%llu files": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%llu 个文件"
+          }
+        }
+      }
+    },
+    "%u files • %u dirs • Arena RAM: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$u 个文件 • %2$u 个目录 • 内存占用：%3$@"
+          }
+        }
+      }
+    },
+    "+%lld more": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %lld 项"
+          }
+        }
+      }
+    },
+    "+%lld more item(s)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %lld 项"
+          }
+        }
+      }
+    },
+    "1. Click \"Open System Settings\" below.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 点击下方的“打开系统设置”。"
+          }
+        }
+      }
+    },
+    "100 of %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 / %lld"
+          }
+        }
+      }
+    },
+    "2. Locate Silt in Privacy & Security → Full Disk Access and toggle it on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 在“隐私与安全性 → 完全磁盘访问权限”中找到 Silt 并打开开关（列表里没有时点“+”添加）。"
+          }
+        }
+      }
+    },
+    "3. Return to Silt — status refreshes automatically when the window regains focus.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 回到 Silt，窗口重新获得焦点时状态会自动刷新。"
+          }
+        }
+      }
+    },
+    "APFS Physical Telemetry": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APFS 物理用量"
+          }
+        }
+      }
+    },
+    "Active Quarantined Batches": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离中的批次"
+          }
+        }
+      }
+    },
+    "Administrator authorization was cancelled.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消管理员授权。"
+          }
+        }
+      }
+    },
+    "Administrator command failed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理员命令执行失败。"
+          }
+        }
+      }
+    },
+    "All Risks": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部风险"
+          }
+        }
+      }
+    },
+    "Allocated Used": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已分配"
+          }
+        }
+      }
+    },
+    "Automatically check for updates": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动检查更新"
+          }
+        }
+      }
+    },
+    "Automatically download and install updates": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动下载并安装更新"
+          }
+        }
+      }
+    },
+    "Batch %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批次 %@"
+          }
+        }
+      }
+    },
+    "Building Space Radar…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成空间雷达…"
+          }
+        }
+      }
+    },
+    "CWD": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作目录"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel Purge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消清除"
+          }
+        }
+      }
+    },
+    "Caution": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "谨慎"
+          }
+        }
+      }
+    },
+    "Check Now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即检查"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新…"
+          }
+        }
+      }
+    },
+    "Choose a workspace or volume directory to inspect with Silt.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择要用 Silt 检查的工作区或卷目录。"
+          }
+        }
+      }
+    },
+    "Choose scan root folder (⌘O)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择扫描根目录（⌘O）"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
+    "Click folder to zoom • Space for Quick Look": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击文件夹放大 • 空格键快速查看"
+          }
+        }
+      }
+    },
+    "Click to copy recovery/rebuild command": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击复制恢复/重建命令"
+          }
+        }
+      }
+    },
+    "Command failed: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命令执行失败：%@"
+          }
+        }
+      }
+    },
+    "Computing APFS physical footprints on background workers.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在后台计算 APFS 物理占用。"
+          }
+        }
+      }
+    },
+    "Confirm: quarantine %lld item(s) (%@)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认：隔离 %1$lld 项（%2$@）"
+          }
+        }
+      }
+    },
+    "Copied!": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制！"
+          }
+        }
+      }
+    },
+    "Created: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建于：%@"
+          }
+        }
+      }
+    },
+    "Current Version": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前版本"
+          }
+        }
+      }
+    },
+    "Currently restricted — some ~/Library and container caches cannot be read.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前受限：部分 ~/Library 和容器缓存无法读取。"
+          }
+        }
+      }
+    },
+    "Custom User Rules": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义规则"
+          }
+        }
+      }
+    },
+    "Deep Explorer": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深度浏览"
+          }
+        }
+      }
+    },
+    "Delete %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除 %@"
+          }
+        }
+      }
+    },
+    "Delete Local APFS Snapshot?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除本地 APFS 快照？"
+          }
+        }
+      }
+    },
+    "Delete Snapshot": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除快照"
+          }
+        }
+      }
+    },
+    "Deleted snapshot %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除快照 %@。"
+          }
+        }
+      }
+    },
+    "Deleting a local snapshot prompts for macOS administrator authentication and cannot be undone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除本地快照需要 macOS 管理员授权，且无法撤销。"
+          }
+        }
+      }
+    },
+    "Denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒绝"
+          }
+        }
+      }
+    },
+    "Directly Free": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接可用"
+          }
+        }
+      }
+    },
+    "Directly free space is below your %lld GB threshold.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接可用空间已低于你设置的 %lld GB 阈值。"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Enumerating directory trees on NVMe worker pool…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在用 NVMe 工作线程池遍历目录树…"
+          }
+        }
+      }
+    },
+    "Failed to compile authorization script.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法编译授权脚本。"
+          }
+        }
+      }
+    },
+    "Failed to open Silt SQLite store: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开 Silt 的 SQLite 数据库：%@"
+          }
+        }
+      }
+    },
+    "Files": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件数"
+          }
+        }
+      }
+    },
+    "Filter rules, paths, or audit log": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选规则、路径或审计日志"
+          }
+        }
+      }
+    },
+    "Free": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用"
+          }
+        }
+      }
+    },
+    "Full Disk Access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全磁盘访问权限"
+          }
+        }
+      }
+    },
+    "Full Disk Access Not Yet Granted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未授予完全磁盘访问权限"
+          }
+        }
+      }
+    },
+    "Full Disk Access for Silt": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为 Silt 开启完全磁盘访问权限"
+          }
+        }
+      }
+    },
+    "Ghost Space": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幽灵空间"
+          }
+        }
+      }
+    },
+    "Ghost Space & APFS Snapshots": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幽灵空间与 APFS 快照"
+          }
+        }
+      }
+    },
+    "Granted": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授权"
+          }
+        }
+      }
+    },
+    "Hardcoded safety guards always block /System, ~/.ssh, ~/.gnupg, Documents, and active .git folders.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置的安全防护始终会拦截 /System、~/.ssh、~/.gnupg、“文稿”以及活跃的 .git 目录。"
+          }
+        }
+      }
+    },
+    "Hardlinks Deduped": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬链接已去重"
+          }
+        }
+      }
+    },
+    "Home (~)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人目录（~）"
+          }
+        }
+      }
+    },
+    "How to enable:": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启方法："
+          }
+        }
+      }
+    },
+    "Idle %lldd": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闲置 %lld 天"
+          }
+        }
+      }
+    },
+    "Immediate unallocated APFS free": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APFS 中尚未分配、可立即使用的空间"
+          }
+        }
+      }
+    },
+    "Immutable Audit History": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不可篡改的审计记录"
+          }
+        }
+      }
+    },
+    "Inspect macOS purgeable space and local APFS snapshots enumerated directly via fs_snapshot_list().": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 macOS 可清除空间，以及通过 fs_snapshot_list() 直接枚举的本地 APFS 快照。"
+          }
+        }
+      }
+    },
+    "Inspecting APFS container metrics…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取 APFS 容器数据…"
+          }
+        }
+      }
+    },
+    "Inspects protected ~/Library/Caches, ~/Library/Containers, and Xcode DerivedData via Darwin getattrlistbulk().": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 Darwin getattrlistbulk() 检查受保护的 ~/Library/Caches、~/Library/Containers 和 Xcode DerivedData。"
+          }
+        }
+      }
+    },
+    "Install Update…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装更新…"
+          }
+        }
+      }
+    },
+    "Install…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装…"
+          }
+        }
+      }
+    },
+    "Last Checked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次检查"
+          }
+        }
+      }
+    },
+    "Locked by %@ (PID %d • %@) — disabled for safety": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被 %1$@ 占用（PID %2$d • %3$@），为安全起见已禁用"
+          }
+        }
+      }
+    },
+    "Logical": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逻辑大小"
+          }
+        }
+      }
+    },
+    "Logical %@ (sparse)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逻辑大小 %@（稀疏文件）"
+          }
+        }
+      }
+    },
+    "Logical: %@ (sparse savings)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逻辑大小：%@（稀疏文件节省）"
+          }
+        }
+      }
+    },
+    "Low Free Space Alert Threshold": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用空间不足提醒阈值"
+          }
+        }
+      }
+    },
+    "Menu Bar Sentinel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏监测"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中等"
+          }
+        }
+      }
+    },
+    "Mount: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挂载点：%@"
+          }
+        }
+      }
+    },
+    "Mounted Local APFS Snapshots": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已挂载的本地 APFS 快照"
+          }
+        }
+      }
+    },
+    "Move %@ item(s) (%@) to the Trash?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 %1$@ 项（%2$@）移到废纸篓？"
+          }
+        }
+      }
+    },
+    "Move to Trash": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移到废纸篓"
+          }
+        }
+      }
+    },
+    "Moved %lld item(s) (%@) to Trash.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将 %1$lld 项（%2$@）移到废纸篓。"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从未"
+          }
+        }
+      }
+    },
+    "Never transmits file names or telemetry off your Mac — 100% local, open-source inspection.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不会把文件名或任何遥测数据发送出你的 Mac：完全本地、开源。"
+          }
+        }
+      }
+    },
+    "No Directory Tree Loaded": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未加载目录树"
+          }
+        }
+      }
+    },
+    "No Matching Artifacts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的项目"
+          }
+        }
+      }
+    },
+    "No Scan Data Loaded": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚无扫描数据"
+          }
+        }
+      }
+    },
+    "No audit events recorded yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有审计记录。"
+          }
+        }
+      }
+    },
+    "No local APFS snapshots are currently pinning disk blocks on %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 上目前没有占用磁盘块的本地 APFS 快照。"
+          }
+        }
+      }
+    },
+    "No reclaimable developer caches or artifacts match your current search and risk filter.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有符合当前搜索和风险筛选条件的可回收开发缓存或构建产物。"
+          }
+        }
+      }
+    },
+    "No safe stale items ready for quick quarantine.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可快速隔离的安全闲置项。"
+          }
+        }
+      }
+    },
+    "Open FD": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开的文件"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统设置"
+          }
+        }
+      }
+    },
+    "Open Workbench": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开工作台"
+          }
+        }
+      }
+    },
+    "Open Workbench to scan workspaces and developer caches.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开工作台，扫描工作区和开发缓存。"
+          }
+        }
+      }
+    },
+    "Open in Terminal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在终端中打开"
+          }
+        }
+      }
+    },
+    "Permanently Purge Quarantined Batch?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彻底清除这个隔离批次？"
+          }
+        }
+      }
+    },
+    "Permission granted — full APFS and ~/Library inspection active.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授权：可完整检查 APFS 和 ~/Library。"
+          }
+        }
+      }
+    },
+    "Permissions & Rules": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "权限与规则"
+          }
+        }
+      }
+    },
+    "Physical (APFS)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理大小（APFS）"
+          }
+        }
+      }
+    },
+    "Physical APFS space to reclaim: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可回收的 APFS 物理空间：%@"
+          }
+        }
+      }
+    },
+    "Physical blocks currently claimed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前已占用的物理块"
+          }
+        }
+      }
+    },
+    "Physical: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理大小：%@"
+          }
+        }
+      }
+    },
+    "Preferences…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        }
+      }
+    },
+    "Press Space for Quick Look • Right-click for actions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按空格键快速查看 • 右键查看更多操作"
+          }
+        }
+      }
+    },
+    "Purge %@ Permanently": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彻底清除 %@"
+          }
+        }
+      }
+    },
+    "Purge Permanently": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彻底清除"
+          }
+        }
+      }
+    },
+    "Purge paused/cancelled (%llu files removed so far).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除已暂停/取消（目前已删除 %llu 个文件）。"
+          }
+        }
+      }
+    },
+    "Purgeable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可清除"
+          }
+        }
+      }
+    },
+    "Purgeable Ghost Space": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可清除的幽灵空间"
+          }
+        }
+      }
+    },
+    "Purged %llu files (%@ freed).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清除 %1$llu 个文件（释放 %2$@）。"
+          }
+        }
+      }
+    },
+    "Quarantine": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离"
+          }
+        }
+      }
+    },
+    "Quarantine & Audit": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离与审计"
+          }
+        }
+      }
+    },
+    "Quarantine Selected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离所选项"
+          }
+        }
+      }
+    },
+    "Quarantine Vault & Audit Log": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离区与审计日志"
+          }
+        }
+      }
+    },
+    "Quarantine vault is empty. Items quarantined from Smart Reclaim or Space Radar appear here before final deletion.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离区是空的。从“智能回收”或“空间雷达”隔离的项目会先放在这里，最终删除前都可以恢复。"
+          }
+        }
+      }
+    },
+    "Quarantined %@ (Batch %@).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已隔离 %1$@（批次 %2$@）。"
+          }
+        }
+      }
+    },
+    "Quarantined %lld item(s) (%@). Undo anytime in Quarantine Vault.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已隔离 %1$lld 项（%2$@），可随时在隔离区撤销。"
+          }
+        }
+      }
+    },
+    "Quarantining…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在隔离…"
+          }
+        }
+      }
+    },
+    "Quick Look": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速查看"
+          }
+        }
+      }
+    },
+    "Quick Quarantine Safe Stale (%@)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速隔离安全闲置项（%@）"
+          }
+        }
+      }
+    },
+    "Quick Quarantine Safe Stale Items": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速隔离安全闲置项"
+          }
+        }
+      }
+    },
+    "Quit Silt": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 Silt"
+          }
+        }
+      }
+    },
+    "Re-check Now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新检查"
+          }
+        }
+      }
+    },
+    "Reading APFS volume…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取 APFS 卷…"
+          }
+        }
+      }
+    },
+    "Ready to scan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备扫描"
+          }
+        }
+      }
+    },
+    "Reclaimable by macOS / snapshots": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可由 macOS 或快照回收"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新"
+          }
+        }
+      }
+    },
+    "Refresh APFS volume metrics": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新 APFS 卷数据"
+          }
+        }
+      }
+    },
+    "Request Snapshot Thinning": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求精简快照"
+          }
+        }
+      }
+    },
+    "Requested APFS local snapshot thinning (%@).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求精简本地 APFS 快照（%@）。"
+          }
+        }
+      }
+    },
+    "Rescan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描"
+          }
+        }
+      }
+    },
+    "Rescan Current Location": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描当前位置"
+          }
+        }
+      }
+    },
+    "Rescan selected folder (⌘R)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描所选文件夹（⌘R）"
+          }
+        }
+      }
+    },
+    "Restored %lld item(s) (%@).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复 %1$lld 项（%2$@）。"
+          }
+        }
+      }
+    },
+    "Reveal Rules Folder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示规则文件夹"
+          }
+        }
+      }
+    },
+    "Reveal in Finder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示"
+          }
+        }
+      }
+    },
+    "Risk": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "风险"
+          }
+        }
+      }
+    },
+    "Run a scan to visualize disk space distribution with Metal acceleration.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描后即可用 Metal 加速的图表查看磁盘空间分布。"
+          }
+        }
+      }
+    },
+    "Safe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全"
+          }
+        }
+      }
+    },
+    "Scan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描"
+          }
+        }
+      }
+    },
+    "Scan Folder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描文件夹"
+          }
+        }
+      }
+    },
+    "Scan Folder…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描文件夹…"
+          }
+        }
+      }
+    },
+    "Scanned %llu files • %@ physical": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已扫描 %1$llu 个文件 • 物理占用 %2$@"
+          }
+        }
+      }
+    },
+    "Scanning APFS metadata via getattrlistbulk…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在通过 getattrlistbulk 扫描 APFS 元数据…"
+          }
+        }
+      }
+    },
+    "Scanning Directory Tree…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在扫描目录树…"
+          }
+        }
+      }
+    },
+    "Sealed OS Snapshot": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统密封快照"
+          }
+        }
+      }
+    },
+    "Select Safe Stale": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选中安全闲置项"
+          }
+        }
+      }
+    },
+    "Setup Guide": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置指南"
+          }
+        }
+      }
+    },
+    "Share of Parent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占上级比例"
+          }
+        }
+      }
+    },
+    "Silt": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silt"
+          }
+        }
+      }
+    },
+    "Silt %@ is available": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silt %@ 已发布"
+          }
+        }
+      }
+    },
+    "Silt will recursively unlink quarantined files on a throttled background thread using O_NOFOLLOW descriptors. This cannot be undone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silt 会在低优先级的后台线程中，用 O_NOFOLLOW 描述符逐个删除隔离的文件。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "Silt — APFS Disk Space Radar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silt — APFS 磁盘空间雷达"
+          }
+        }
+      }
+    },
+    "Skipped %lld item(s) that are now locked, missing, or protected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过了 %lld 项：它们现在被占用、已不存在或受保护。"
+          }
+        }
+      }
+    },
+    "Smart Reclaim": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能回收"
+          }
+        }
+      }
+    },
+    "Snapshot deletion cancelled.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消删除快照。"
+          }
+        }
+      }
+    },
+    "Snapshot thinning cancelled.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消精简快照。"
+          }
+        }
+      }
+    },
+    "Software Updates": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件更新"
+          }
+        }
+      }
+    },
+    "Space Radar": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间雷达"
+          }
+        }
+      }
+    },
+    "Stage 1 moves files atomically via APFS rename(). Restore in one click or permanently purge with throttled background unlinkat().": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一步通过 APFS rename() 原子地移动文件。之后可一键恢复，或在后台低优先级地用 unlinkat() 彻底清除。"
+          }
+        }
+      }
+    },
+    "Stale Only": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅闲置项"
+          }
+        }
+      }
+    },
+    "Start Scan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始扫描"
+          }
+        }
+      }
+    },
+    "Start a scan to explore directories sorted by physical APFS blocks.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始扫描后，可按 APFS 物理块大小浏览目录。"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在开始…"
+          }
+        }
+      }
+    },
+    "Status undetermined — verify Silt in System Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态未知，请在系统设置中确认 Silt 的权限。"
+          }
+        }
+      }
+    },
+    "Stop Scan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止扫描"
+          }
+        }
+      }
+    },
+    "Target to thin:": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精简目标："
+          }
+        }
+      }
+    },
+    "This build has no update feed configured.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本未配置更新源。"
+          }
+        }
+      }
+    },
+    "Throttled Background Purge Running (PRIO_DARWIN_BG + IOPOL_THROTTLE)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在后台低优先级清除（PRIO_DARWIN_BG + IOPOL_THROTTLE）"
+          }
+        }
+      }
+    },
+    "Throttled background purge…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在后台清除…"
+          }
+        }
+      }
+    },
+    "Time Machine Local Snapshot Thinning": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精简时间机器本地快照"
+          }
+        }
+      }
+    },
+    "Top Reclaimable Opportunities": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最值得回收的项目"
+          }
+        }
+      }
+    },
+    "Total Volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷总容量"
+          }
+        }
+      }
+    },
+    "Trashed items can't be restored from Silt's Quarantine Vault. Use Quarantine Selected for one-click undo.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移到废纸篓的项目无法在 Silt 隔离区中恢复。如需一键撤销，请使用“隔离所选项”。"
+          }
+        }
+      }
+    },
+    "Undo / Restore": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销 / 恢复"
+          }
+        }
+      }
+    },
+    "Unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知"
+          }
+        }
+      }
+    },
+    "Until then, scans skip Desktop, Documents, Downloads, iCloud Drive and app containers to avoid permission prompts. Pick one as the scan folder to include it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此之前，扫描会跳过“桌面”“文稿”“下载”、iCloud 云盘和 App 容器，避免弹出权限请求。想扫描其中某个文件夹，把它选为扫描文件夹即可。"
+          }
+        }
+      }
+    },
+    "Used": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用"
+          }
+        }
+      }
+    },
+    "Virtualized AppKit NSOutlineView sorted by APFS physical allocated size": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 APFS 实际分配大小排序的目录列表"
+          }
+        }
+      }
+    },
+    "Volume Telemetry": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷用量"
+          }
+        }
+      }
+    },
+    "When macOS reports large Purgeable Ghost Space after deleting build artifacts, local APFS snapshots may still pin old blocks. Requesting thinning invokes Apple's tmutil with macOS administrator consent.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除构建产物后，如果 macOS 仍显示大量可清除的幽灵空间，可能是本地 APFS 快照仍占着旧数据块。请求精简会在你授权管理员权限后调用 Apple 的 tmutil。"
+          }
+        }
+      }
+    },
+    "Why Silt requests Full Disk Access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为什么 Silt 需要完全磁盘访问权限"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

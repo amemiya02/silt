@@ -2,8 +2,20 @@ import AppKit
 import SiltCore
 import SwiftUI
 
+/// Launching Silt again (Finder, Spotlight, `open -a Silt`) while it runs opens the Workbench,
+/// since a menu bar app has no Dock icon to click.
+final class SiltAppDelegate: NSObject, NSApplicationDelegate {
+    static let openWorkbenchNotification = Notification.Name("SiltOpenWorkbench")
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { NotificationCenter.default.post(name: Self.openWorkbenchNotification, object: nil) }
+        return true
+    }
+}
+
 @main
 struct SiltApp: App {
+    @NSApplicationDelegateAdaptor(SiltAppDelegate.self) private var appDelegate
     @State private var state = WorkbenchState()
     @Environment(\.openWindow) private var openWindow
 
@@ -18,6 +30,11 @@ struct SiltApp: App {
                 Text("Silt")
             } icon: {
                 Image(systemName: state.isBelowFreeSpaceThreshold ? "externaldrive.badge.exclamationmark" : "internaldrive")
+            }
+            // The status item label lives for the whole app lifetime, so it hosts the reopen hook.
+            .onReceive(NotificationCenter.default.publisher(for: SiltAppDelegate.openWorkbenchNotification)) { _ in
+                openWindow(id: "workbench")
+                state.workbenchDidOpen()
             }
         }
         .menuBarExtraStyle(.window)
@@ -64,6 +81,12 @@ struct SiltApp: App {
 
 private struct SiltSettingsView: View {
     @Bindable var state: WorkbenchState
+    @Bindable var updater: SparkleUpdaterController
+
+    init(state: WorkbenchState) {
+        self.state = state
+        self.updater = state.updater
+    }
 
     var body: some View {
         Form {
@@ -82,7 +105,7 @@ private struct SiltSettingsView: View {
             Section("Permissions & Rules") {
                 LabeledContent("Full Disk Access") {
                     HStack(spacing: 8) {
-                        Text(state.fdaStatus.rawValue.capitalized)
+                        Text(LocalizedStringKey(state.fdaStatus.rawValue.capitalized))
                             .foregroundStyle(state.fdaStatus == .granted ? .green : .orange)
                         if state.fdaStatus != .granted {
                             Button("Open System Settings") {
@@ -100,25 +123,38 @@ private struct SiltSettingsView: View {
                 }
             }
 
-            Section("Software Updates (Sparkle 2)") {
-                HStack {
-                    Text(
-                        state.updater.isConfiguredForReleases
-                            ? "Automatic update checks are configured."
-                            : "Local Ad-Hoc build — Sparkle auto-updates activate in signed GitHub releases."
-                    )
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Check Now") {
-                        state.updater.checkForUpdates()
+            Section("Software Updates") {
+                LabeledContent("Current Version", value: updater.currentVersion)
+                if updater.isConfiguredForReleases {
+                    Toggle("Automatically check for updates", isOn: $updater.automaticallyChecksForUpdates)
+                    Toggle("Automatically download and install updates", isOn: $updater.automaticallyDownloadsUpdates)
+                        .disabled(!updater.automaticallyChecksForUpdates)
+                    LabeledContent("Last Checked") {
+                        if let date = updater.lastUpdateCheckDate {
+                            Text(date, format: .relative(presentation: .named))
+                        } else {
+                            Text("Never")
+                        }
                     }
-                    .disabled(!state.updater.canCheckForUpdates)
+                }
+                HStack {
+                    if let version = updater.pendingUpdateVersion {
+                        Label("Silt \(version) is available", systemImage: "arrow.down.circle.fill")
+                            .foregroundStyle(Color.accentColor)
+                    } else if !updater.isConfiguredForReleases {
+                        Text("This build has no update feed configured.")
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(updater.pendingUpdateVersion == nil ? LocalizedStringKey("Check Now") : LocalizedStringKey("Install Update…")) {
+                        updater.checkForUpdates()
+                    }
+                    .disabled(!updater.canCheckForUpdates)
                 }
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 300)
+        .frame(width: 520, height: 470)
         .padding()
     }
 }

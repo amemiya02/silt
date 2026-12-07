@@ -40,14 +40,16 @@ struct QuarantineAuditView: View {
                 }
 
                 // Active Throttled Purge Progress Banner
-                if state.isPurging, let progress = state.activePurgeProgress {
+                // Shown from the moment a purge starts, so Cancel is reachable before the first progress callback.
+                if state.isPurging {
+                    let progress = state.activePurgeProgress
                     HStack(spacing: 12) {
                         ProgressView()
                             .controlSize(.small)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Throttled Background Purge Running (PRIO_DARWIN_BG + IOPOL_THROTTLE)")
                                 .font(.callout.weight(.semibold))
-                            Text("\(progress.filesDeleted) files, \(progress.dirsDeleted) dirs unlinked • \(ByteFormatter.format(progress.bytesFreed)) freed")
+                            Text(progress.map { "\($0.filesDeleted.formatted()) files, \($0.dirsDeleted.formatted()) dirs unlinked • \(ByteFormatter.format($0.bytesFreed)) freed" } ?? "Starting…")
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
@@ -89,7 +91,7 @@ struct QuarantineAuditView: View {
                             QuarantineBatchCard(
                                 batch: batch,
                                 items: state.quarantineItemsByBatch[batch.batchID] ?? [],
-                                isPurging: state.isPurging,
+                                isPurging: state.isPurging || state.isReclaiming,
                                 onRestore: {
                                     Task { await state.restoreBatch(batch.batchID) }
                                 },
@@ -106,7 +108,8 @@ struct QuarantineAuditView: View {
                     HStack {
                         Text("Immutable Audit History")
                             .font(.headline)
-                        Text("\(filteredAuditEntries.count)")
+                        // Only the newest 100 rows render; say so instead of a count that doesn't match the list.
+                        Text(filteredAuditEntries.count > 100 ? "100 of \(filteredAuditEntries.count)" : "\(filteredAuditEntries.count)")
                             .font(.caption.monospacedDigit())
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)

@@ -13,7 +13,7 @@ public enum SnapshotAdminError: Error, LocalizedError, Sendable {
         case .invalidMountPath(let mount):
             return "Rejected mount path '\(mount)' — failed strict mount point validation."
         case .userCancelled:
-            return "Administrator authorization was cancelled."
+            return String(localized: "Administrator authorization was cancelled.")
         case .executionFailed(let message):
             return message
         }
@@ -100,7 +100,7 @@ public enum SnapshotAdminHelper {
             scriptQueue.async {
                 var errorInfo: NSDictionary?
                 guard let script = NSAppleScript(source: source) else {
-                    continuation.resume(throwing: SnapshotAdminError.executionFailed("Failed to compile authorization script."))
+                    continuation.resume(throwing: SnapshotAdminError.executionFailed(String(localized: "Failed to compile authorization script.")))
                     return
                 }
                 let result = script.executeAndReturnError(&errorInfo)
@@ -110,7 +110,7 @@ public enum SnapshotAdminHelper {
                         continuation.resume(throwing: SnapshotAdminError.userCancelled)
                         return
                     }
-                    let msg = (errorInfo[NSAppleScript.errorMessage] as? String) ?? "Administrator command failed."
+                    let msg = (errorInfo[NSAppleScript.errorMessage] as? String) ?? String(localized: "Administrator command failed.")
                     continuation.resume(throwing: SnapshotAdminError.executionFailed(msg))
                     return
                 }

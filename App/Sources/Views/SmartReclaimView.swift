@@ -4,6 +4,7 @@ import SwiftUI
 struct SmartReclaimView: View {
     @Bindable var state: WorkbenchState
     @State private var copiedHintID: String?
+    @State private var confirmTrash = false
 
     private var groupedByEcosystem: [(ecosystem: String, hits: [RuleHit], totalBytes: UInt64)] {
         let dict = Dictionary(grouping: state.filteredRuleHits, by: \.ecosystem)
@@ -16,13 +17,17 @@ struct SmartReclaimView: View {
     }
 
     var body: some View {
+        // Computed once per body pass: filtering + grouping + sorting thousands of hits is not free.
+        let groups = groupedByEcosystem
+        let selected = state.selectedHits
+        let selectedBytes = selected.reduce(UInt64(0)) { $0 &+ $1.physicalBytes }
         VStack(spacing: 0) {
             // Top Summary & Quick Selection Controls
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Smart Reclaim")
                         .font(.title2.weight(.semibold))
-                    Text(state.isScanning ? "Scanning APFS metadata via getattrlistbulk…" : "\(state.filteredRuleHits.count) artifact matches across \(groupedByEcosystem.count) ecosystems • \(state.lastScanSummaryText)")
+                    Text(state.isScanning ? "Scanning APFS metadata via getattrlistbulk…" : "\(groups.reduce(0) { $0 + $1.hits.count }.formatted()) artifact matches across \(groups.count) ecosystems • \(state.lastScanSummaryText)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -68,7 +73,7 @@ struct SmartReclaimView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if groupedByEcosystem.isEmpty {
+            } else if groups.isEmpty {
                 ContentUnavailableView {
                     Label("No Matching Artifacts", systemImage: "checkmark.seal")
                 } description: {
@@ -78,24 +83,12 @@ struct SmartReclaimView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 18) {
-                        ForEach(groupedByEcosystem, id: \.ecosystem) { group in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Text(group.ecosystem)
-                                        .font(.headline)
-                                    Text("\(group.hits.count)")
-                                        .font(.caption.monospacedDigit())
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 1)
-                                        .background(.quaternary, in: Capsule())
-                                    Spacer()
-                                    Text(ByteFormatter.format(group.totalBytes))
-                                        .font(.subheadline.monospacedDigit().weight(.semibold))
-                                        .foregroundStyle(.secondary)
-                                }
-                                .padding(.horizontal, 4)
-
+                    // Each card must be its own lazy row. A plain VStack per ecosystem made every
+                    // card in a group (thousands for a home-dir scan) materialize at once, which
+                    // froze the main thread (layout + accessibility tree) and blanked the oversized row.
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        ForEach(groups, id: \.ecosystem) { group in
+                            Section {
                                 ForEach(group.hits) { hit in
                                     RuleHitCard(
                                         hit: hit,
@@ -122,6 +115,22 @@ struct SmartReclaimView: View {
                                         }
                                     )
                                 }
+                            } header: {
+                                HStack {
+                                    Text(group.ecosystem)
+                                        .font(.headline)
+                                    Text("\(group.hits.count)")
+                                        .font(.caption.monospacedDigit())
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 1)
+                                        .background(.quaternary, in: Capsule())
+                                    Spacer()
+                                    Text(ByteFormatter.format(group.totalBytes))
+                                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 4)
+                                .padding(.top, 10)
                             }
                         }
                     }
@@ -134,21 +143,26 @@ struct SmartReclaimView: View {
             // Sticky Bottom Action Bar
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(state.selectedHits.count) item(s) selected")
+                    Text("\(selected.count.formatted()) item(s) selected")
                         .font(.callout.weight(.semibold))
-                    Text("Physical APFS space to reclaim: \(ByteFormatter.format(state.selectedPhysicalTotal))")
+                    Text("Physical APFS space to reclaim: \(ByteFormatter.format(selectedBytes))")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
 
                 Spacer()
 
+                if state.isReclaiming {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+
                 Button {
-                    Task { await state.quarantineSelected(moveToTrash: true) }
+                    confirmTrash = true
                 } label: {
                     Label("Move to Trash", systemImage: "trash")
                 }
-                .disabled(state.selectedHits.isEmpty)
+                .disabled(selected.isEmpty || state.isReclaiming)
 
                 Button {
                     Task { await state.quarantineSelected(moveToTrash: false) }
@@ -156,11 +170,22 @@ struct SmartReclaimView: View {
                     Label("Quarantine Selected", systemImage: "archivebox.fill")
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(state.selectedHits.isEmpty)
+                .disabled(selected.isEmpty || state.isReclaiming)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(.regularMaterial)
+        }
+        // Trash bypasses Silt's one-click Undo vault, so confirm what is about to move.
+        .confirmationDialog(
+            "Move \(selected.count.formatted()) item(s) (\(ByteFormatter.format(selectedBytes))) to the Trash?",
+            isPresented: $confirmTrash
+        ) {
+            Button("Move to Trash", role: .destructive) {
+                Task { await state.quarantineSelected(moveToTrash: true) }
+            }
+        } message: {
+            Text("Trashed items can't be restored from Silt's Quarantine Vault. Use Quarantine Selected for one-click undo.")
         }
     }
 }
@@ -233,7 +258,7 @@ private struct RuleHitCard: View {
                 if let firstLock = hit.processLocks.first {
                     HStack(spacing: 6) {
                         Image(systemName: "lock.fill")
-                        let lockDesc = firstLock.kind == .currentWorkingDirectory ? "CWD" : "Open FD"
+                        let lockDesc = firstLock.kind == .currentWorkingDirectory ? String(localized: "CWD") : String(localized: "Open FD")
                         Text("Locked by \(firstLock.processName) (PID \(firstLock.pid) • \(lockDesc)) — disabled for safety")
                         if hit.processLocks.count > 1 {
                             Text("+\(hit.processLocks.count - 1) more")
@@ -256,7 +281,7 @@ private struct RuleHitCard: View {
                     Button(action: onCopyHint) {
                         HStack(spacing: 4) {
                             Image(systemName: isCopied ? "checkmark" : "terminal")
-                            Text(isCopied ? "Copied!" : hit.rebuildHint)
+                            (isCopied ? Text("Copied!") : Text(verbatim: hit.rebuildHint))
                                 .lineLimit(1)
                         }
                         .font(.caption2.monospaced())
@@ -312,7 +337,7 @@ struct RiskPill: View {
     let risk: RuleRisk
 
     var body: some View {
-        Text(risk.rawValue.capitalized)
+        Text(LocalizedStringKey(risk.rawValue.capitalized))
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

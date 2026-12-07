@@ -9,7 +9,7 @@ struct WorkbenchShellView: View {
             List(WorkbenchTab.allCases, selection: $state.selectedTab) { tab in
                 NavigationLink(value: tab) {
                     HStack {
-                        Label(tab.rawValue, systemImage: tab.systemImage)
+                        Label(LocalizedStringKey(tab.rawValue), systemImage: tab.systemImage)
                         Spacer()
                         badge(for: tab)
                     }
@@ -91,11 +91,13 @@ struct WorkbenchShellView: View {
                 if state.selectedTab == .smartReclaim {
                     Picker("Risk", selection: $state.riskFilter) {
                         ForEach(RiskFilter.allCases) { filter in
-                            Text(filter.rawValue).tag(filter)
+                            Text(LocalizedStringKey(filter.rawValue)).tag(filter)
                         }
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 240)
+                    .labelsHidden()
+                    // Size to the segment labels; a fixed 240pt clipped "All Risks" / "Caution" in the toolbar.
+                    .fixedSize()
                 }
 
                 if state.isScanning {
@@ -185,7 +187,7 @@ struct WorkbenchShellView: View {
 
     private var abbreviatedRoot: String {
         let home = NSHomeDirectory()
-        if state.scanRootPath == home { return "Home (~)" }
+        if state.scanRootPath == home { return String(localized: "Home (~)") }
         let name = (state.scanRootPath as NSString).lastPathComponent
         return name.isEmpty ? "/" : name
     }

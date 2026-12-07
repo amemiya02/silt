@@ -1,0 +1,18 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "comment": "Shown when Silt asks for administrator rights to thin or delete APFS snapshots.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在你主动管理快照时，Silt 才会通过 macOS 请求管理员授权，用 Apple 的 tmutil 精简或删除本地 APFS 快照。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

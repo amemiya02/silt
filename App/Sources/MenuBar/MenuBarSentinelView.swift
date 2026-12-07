@@ -6,6 +6,18 @@ struct MenuBarSentinelView: View {
     @Bindable var state: WorkbenchState
     let openWorkbench: () -> Void
     @Environment(\.openSettings) private var openSettings
+    @State private var confirmQuickQuarantine = false
+
+    private var quickQuarantineTitle: String {
+        if state.isReclaiming { return String(localized: "Quarantining…") }
+        guard state.safeStaleReclaimableTotal > 0 else { return String(localized: "Quick Quarantine Safe Stale Items") }
+        let size = ByteFormatter.format(state.safeStaleReclaimableTotal)
+        if confirmQuickQuarantine {
+            let count = state.ruleHits.filter(\.defaultSelected).count
+            return String(localized: "Confirm: quarantine \(count) item(s) (\(size))")
+        }
+        return String(localized: "Quick Quarantine Safe Stale (\(size))")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -76,7 +88,8 @@ struct MenuBarSentinelView: View {
             }
 
             // Active Throttled Purge Progress
-            if state.isPurging, let progress = state.activePurgeProgress {
+            if state.isPurging {
+                let progress = state.activePurgeProgress
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         ProgressView()
@@ -84,11 +97,11 @@ struct MenuBarSentinelView: View {
                         Text("Throttled background purge…")
                             .font(.caption.weight(.medium))
                         Spacer()
-                        Text(ByteFormatter.format(progress.bytesFreed))
+                        Text(ByteFormatter.format(progress?.bytesFreed ?? 0))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
-                    Text("\(progress.filesDeleted) files unlinked")
+                    Text("\((progress?.filesDeleted ?? 0).formatted()) files unlinked")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -139,6 +152,23 @@ struct MenuBarSentinelView: View {
                 }
             }
 
+            // Gentle reminder from a background update check (Sparkle never pops over other apps).
+            if let version = state.updater.pendingUpdateVersion {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundStyle(Color.accentColor)
+                    Text("Silt \(version) is available")
+                        .font(.caption.weight(.medium))
+                    Spacer()
+                    Button("Install…") {
+                        state.updater.checkForUpdates()
+                    }
+                    .controlSize(.small)
+                }
+                .padding(8)
+                .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+            }
+
             Divider()
 
             // Primary Actions
@@ -152,19 +182,33 @@ struct MenuBarSentinelView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.regular)
 
+                // Two-step: the popover shows no item list, so the first click only states what will move.
                 Button {
-                    Task { await state.quickQuarantineSafeStale() }
+                    if confirmQuickQuarantine {
+                        confirmQuickQuarantine = false
+                        Task { await state.quickQuarantineSafeStale() }
+                    } else {
+                        confirmQuickQuarantine = true
+                    }
                 } label: {
-                    Label(
-                        state.safeStaleReclaimableTotal > 0
-                            ? "Quick Quarantine Safe Stale (\(ByteFormatter.format(state.safeStaleReclaimableTotal)))"
-                            : "Quick Quarantine Safe Stale Items",
-                        systemImage: "sparkles"
-                    )
-                    .frame(maxWidth: .infinity)
+                    Label(quickQuarantineTitle, systemImage: confirmQuickQuarantine ? "checkmark.circle" : "sparkles")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .disabled(state.safeStaleReclaimableTotal == 0)
+                .tint(confirmQuickQuarantine ? .orange : nil)
+                .disabled(state.safeStaleReclaimableTotal == 0 || state.isReclaiming)
+
+                if let error = state.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .lineLimit(3)
+                } else if let status = state.statusMessage {
+                    Text(status)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                }
             }
 
             HStack {
@@ -174,6 +218,13 @@ struct MenuBarSentinelView: View {
                 }
                 .buttonStyle(.borderless)
                 .font(.caption)
+
+                Button("Check for Updates…") {
+                    state.updater.checkForUpdates()
+                }
+                .buttonStyle(.borderless)
+                .font(.caption)
+                .disabled(!state.updater.canCheckForUpdates)
 
                 Spacer()
 
@@ -200,7 +251,7 @@ struct MenuBarSentinelView: View {
 
 private struct LegendPill: View {
     let color: Color
-    let label: String
+    let label: LocalizedStringKey
     let value: String
 
     var body: some View {
