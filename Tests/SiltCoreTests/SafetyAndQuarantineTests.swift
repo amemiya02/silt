@@ -248,10 +248,9 @@ final class SafetyAndQuarantineTests: XCTestCase {
         XCTAssertLessThanOrEqual(staleReport.idleDays, 46)
     }
 
-    func testLockTriePerformanceUnderFiveMillisecondsForOneThousandCandidates() {
-        var locks: [ProcessLockRecord] = []
-        for i in 0..<200 {
-            locks.append(
+    func testLockTrieLookupCostIndependentOfLockCount() {
+        func makeIndex(lockCount: Int) -> ProcessLockIndex {
+            ProcessLockIndex(locks: (0..<lockCount).map { i in
                 ProcessLockRecord(
                     pid: Int32(1000 + i),
                     fd: 5,
@@ -260,26 +259,31 @@ final class SafetyAndQuarantineTests: XCTestCase {
                     processPath: "/usr/local/bin/node",
                     lockedPath: "/Users/dev/workspace/project-\(i)/node_modules/pkg/index.js"
                 )
-            )
+            })
         }
-        let index = ProcessLockIndex(locks: locks)
         let candidates = (0..<1000).map { "/Users/dev/workspace/project-\($0)/node_modules" }
 
-        // Best of 5 after a warm-up: one cold sample on a shared CI VM running `swift test --parallel`
-        // measured scheduler noise (21.8 ms) rather than the trie. An O(n·m) regression still fails.
-        var elapsedMs = Double.infinity
-        var lockedHits = 0
-        for _ in 0..<6 {
-            let start = CFAbsoluteTimeGetCurrent()
-            lockedHits = 0
-            for path in candidates where index.isLocked(path: path) {
-                lockedHits += 1
+        // Best of 6 per size. Absolute thresholds flaked on shared CI VMs (debug build, `--parallel`),
+        // so compare against the same machine: a trie lookup costs O(path depth), so 10x the locks must
+        // not cost ~10x the time. An O(candidates × locks) regression fails this on any hardware.
+        func bestMs(_ index: ProcessLockIndex) -> (ms: Double, hits: Int) {
+            var best = Double.infinity
+            var hits = 0
+            for _ in 0..<6 {
+                let start = CFAbsoluteTimeGetCurrent()
+                hits = 0
+                for path in candidates where index.isLocked(path: path) { hits += 1 }
+                best = min(best, (CFAbsoluteTimeGetCurrent() - start) * 1000.0)
             }
-            elapsedMs = min(elapsedMs, (CFAbsoluteTimeGetCurrent() - start) * 1000.0)
+            return (best, hits)
         }
 
-        XCTAssertEqual(lockedHits, 200)
-        XCTAssertLessThan(elapsedMs, 20.0, "Trie lookup for 1,000 candidates should be sub-millisecond (was \(elapsedMs)ms)")
+        let small = bestMs(makeIndex(lockCount: 200))
+        let large = bestMs(makeIndex(lockCount: 2000))
+
+        XCTAssertEqual(small.hits, 200)
+        XCTAssertEqual(large.hits, 1000)
+        XCTAssertLessThan(large.ms, small.ms * 3 + 1, "Lookup time grew with lock count: \(small.ms)ms @200 locks vs \(large.ms)ms @2000 locks")
     }
 
     func testSQLiteWALModeHealthAndFSEventsDebounce() async throws {
