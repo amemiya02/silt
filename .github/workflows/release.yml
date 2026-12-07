@@ -18,9 +18,14 @@ jobs:
   release:
     name: Universal Build, Notarize, DMG, Sparkle & Homebrew
     runs-on: macos-15
+    env:
+      # Job-level so step `if:` conditions can see it (step-level env is not visible to `if`).
+      SPARKLE_EDDSA_KEY: ${{ secrets.SPARKLE_EDDSA_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history + tags for the release notes shown in Sparkle's update dialog
 
       - name: Resolve version
         id: meta
@@ -79,12 +84,8 @@ jobs:
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
-          SPARKLE_PUBLIC_ED_KEY: ${{ secrets.SPARKLE_PUBLIC_ED_KEY }}
         run: |
-          if [ -n "$SPARKLE_PUBLIC_ED_KEY" ]; then
-            /usr/libexec/PlistBuddy -c "Set :SUPublicEDKey ${SPARKLE_PUBLIC_ED_KEY}" App/Resources/Info.plist
-            /usr/libexec/PlistBuddy -c "Set :SUEnableAutomaticChecks true" App/Resources/Info.plist
-          fi
+          # SUFeedURL and SUPublicEDKey are committed in App/Resources/Info.plist.
           cd App && xcodegen generate && cd ..
 
           EXTRA_SIGN_ARGS=()
@@ -92,6 +93,8 @@ jobs:
             EXTRA_SIGN_ARGS+=(
               "DEVELOPMENT_TEAM=${APPLE_TEAM_ID}"
               "CODE_SIGN_IDENTITY=${CODE_SIGN_IDENTITY:-Developer ID Application}"
+              "ENABLE_HARDENED_RUNTIME=YES"
+              "OTHER_CODE_SIGN_FLAGS=--timestamp --options=runtime"
             )
           fi
 
@@ -148,20 +151,29 @@ jobs:
 
       - name: Generate Sparkle 2 appcast.xml (when EdDSA signing key is provided)
         if: env.SPARKLE_EDDSA_KEY != ''
-        env:
-          SPARKLE_EDDSA_KEY: ${{ secrets.SPARKLE_EDDSA_KEY }}
         run: |
           SPARKLE_BIN_DIR="$(find build/DerivedData/SourcePackages/artifacts -type d -name bin | head -n 1)"
-          if [ -n "$SPARKLE_BIN_DIR" ] && [ -x "${SPARKLE_BIN_DIR}/generate_appcast" ]; then
-            mkdir -p dist/appcast-stage
-            cp "dist/Silt-${{ steps.meta.outputs.version }}-universal.dmg" dist/appcast-stage/
-            echo "$SPARKLE_EDDSA_KEY" | "${SPARKLE_BIN_DIR}/generate_appcast" \
-              --ed-key-file - \
-              --download-url-prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.meta.outputs.tag }}/" \
-              dist/appcast-stage
-            cp dist/appcast-stage/appcast.xml dist/appcast.xml
-            rm -rf dist/appcast-stage
+          if [ -z "$SPARKLE_BIN_DIR" ] || [ ! -x "${SPARKLE_BIN_DIR}/generate_appcast" ]; then
+            echo "::error::Sparkle generate_appcast not found; the release would ship without an update feed."
+            exit 1
           fi
+          mkdir -p dist/appcast-stage
+          VERSION="${{ steps.meta.outputs.version }}"
+          cp "dist/Silt-${VERSION}-universal.dmg" dist/appcast-stage/
+          # Same basename as the DMG => generate_appcast uses it as this item's release notes.
+          PREV_TAG="$(git describe --tags --abbrev=0 "${{ steps.meta.outputs.tag }}^" 2>/dev/null || true)"
+          {
+            echo "## Silt ${VERSION}"
+            echo
+            git log --no-merges --pretty='- %s' "${PREV_TAG:+${PREV_TAG}..}HEAD" | head -n 60
+          } > "dist/appcast-stage/Silt-${VERSION}-universal.md"
+          echo "$SPARKLE_EDDSA_KEY" | "${SPARKLE_BIN_DIR}/generate_appcast" \
+            --ed-key-file - \
+            --embed-release-notes \
+            --download-url-prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.meta.outputs.tag }}/" \
+            dist/appcast-stage
+          cp dist/appcast-stage/appcast.xml dist/appcast.xml
+          rm -rf dist/appcast-stage
 
       - name: Generate SHA256SUMS, Homebrew Cask, and Homebrew Formula
         run: |

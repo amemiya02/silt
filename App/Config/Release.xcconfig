@@ -10,7 +10,6 @@ SWIFT_COMPILATION_MODE = wholemodule
 CODE_SIGN_STYLE = Manual
 CODE_SIGN_IDENTITY = -
 DEVELOPMENT_TEAM =
-ENABLE_HARDENED_RUNTIME = YES
-OTHER_CODE_SIGN_FLAGS = --timestamp --options=runtime
+// ENABLE_HARDENED_RUNTIME and --options=runtime are passed by CI together with a Developer ID identity.
 
 #include? "LocalOverride.xcconfig"

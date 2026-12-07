@@ -13,6 +13,8 @@ GENERATE_INFOPLIST_FILE = NO
 INFOPLIST_FILE = Resources/Info.plist
 CODE_SIGN_ENTITLEMENTS = Resources/Silt.entitlements
 
-ENABLE_HARDENED_RUNTIME = YES
+// Hardened runtime is only enabled for Developer ID builds (see release.yml): with ad-hoc signing,
+// library validation treats every ad-hoc binary as a different team and refuses to load Sparkle.framework.
+ENABLE_HARDENED_RUNTIME = NO
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
 DEAD_CODE_STRIPPING = YES
