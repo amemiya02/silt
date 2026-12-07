@@ -102,6 +102,7 @@ jobs:
             -project App/Silt.xcodeproj \
             -scheme Silt \
             -configuration Release \
+            -destination 'generic/platform=macOS' \
             -derivedDataPath build/DerivedData \
             -archivePath build/Silt.xcarchive \
             -packageAuthorizationProvider netrc \
@@ -112,6 +113,10 @@ jobs:
 
           mkdir -p dist
           cp -R build/Silt.xcarchive/Products/Applications/Silt.app dist/Silt.app
+          # Without a generic destination xcodebuild archives only the runner's arch; refuse to ship that.
+          for arch in arm64 x86_64; do
+            lipo dist/Silt.app/Contents/MacOS/Silt -verify_arch "$arch" || { echo "::error::Silt.app is missing $arch"; exit 1; }
+          done
           lipo -info dist/Silt.app/Contents/MacOS/Silt
 
       - name: Package Universal DMG
