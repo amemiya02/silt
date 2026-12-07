@@ -50,13 +50,15 @@ public final class SparkleUpdaterController: NSObject {
         let updater = controller.updater
         canCheckForUpdates = updater.canCheckForUpdates
         lastUpdateCheckDate = updater.lastUpdateCheckDate
+        // Read values from `change`, not `updater`: SPUUpdater is main-actor isolated and KVO closures are
+        // Sendable, which Swift 6.1 (Xcode 16) rejects.
         observations = [
-            updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] updater, _ in
-                let value = updater.canCheckForUpdates
+            updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] _, change in
+                let value = change.newValue ?? false
                 Task { @MainActor in self?.canCheckForUpdates = value }
             },
-            updater.observe(\.lastUpdateCheckDate, options: [.new]) { [weak self] updater, _ in
-                let value = updater.lastUpdateCheckDate
+            updater.observe(\.lastUpdateCheckDate, options: [.new]) { [weak self] _, change in
+                let value = change.newValue ?? nil
                 Task { @MainActor in self?.lastUpdateCheckDate = value }
             },
         ]
