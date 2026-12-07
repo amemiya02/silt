@@ -90,3 +90,7 @@ dmg version="0.1.0": (package-dmg version)
 clean:
     swift package clean
     rm -rf App/Silt.xcodeproj build
+
+# Re-render the app icon (docs/assets/icon.png + AppIcon.appiconset) from scripts/render-icon.swift
+icon:
+    scripts/make-appiconset.sh
