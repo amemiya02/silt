@@ -141,6 +141,38 @@ final class SafetyAndQuarantineTests: XCTestCase {
         XCTAssertEqual(storedBatch?.batchStatus, .restored)
     }
 
+    /// 3b. Cancelling a purge mid-item marks that half-deleted item failed so Restore can't resurrect a partial tree.
+    func testCancelledPurgeMidItemIsNotRestorable() async throws {
+        let artifactDir = tempDir.appendingPathComponent("big_app/node_modules", isDirectory: true)
+        try FileManager.default.createDirectory(at: artifactDir, withIntermediateDirectories: true)
+        for i in 0..<600 {
+            try Data("x".utf8).write(to: artifactDir.appendingPathComponent("f\(i).js"))
+        }
+
+        let batch = try await manager.quarantine(
+            targets: [QuarantineTarget(path: artifactDir.path, ruleID: "js-node-modules", physicalBytes: 600 * 4096)],
+            precomputedLockIndex: ProcessLockIndex(locks: [])
+        )
+
+        let mgr: QuarantineManager = manager
+        let batchID = batch.batchID
+        let summary = try await manager.purge(batchID: batchID) { _ in
+            mgr.cancelPurge(batchID: batchID) // cancel on the first progress callback
+        }
+        XCTAssertTrue(summary.wasCancelled)
+        XCTAssertGreaterThan(summary.filesDeleted, 0)
+        XCTAssertLessThan(summary.filesDeleted, 600)
+
+        let items = try await store.fetchQuarantineItems(batchID: batchID)
+        XCTAssertEqual(items.first?.itemStatus, .failed)
+        let storedBatch = try await store.fetchQuarantineBatch(id: batchID)
+        XCTAssertEqual(storedBatch?.batchStatus, .partiallyPurged)
+
+        let restored = try await manager.restore(batchID: batchID)
+        XCTAssertEqual(restored.itemsRestored, 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: artifactDir.path))
+    }
+
     /// 4. Protected paths (simulated `.ssh`, `.git`, Documents, and `UF_IMMUTABLE` files) are rejected.
     func testProtectedPathsAndImmutableFlagsRejectedByPreFlight() async throws {
         let fakeHome = tempDir.appendingPathComponent("FakeHome", isDirectory: true)

@@ -423,6 +423,8 @@ public final class QuarantineManager: Sendable {
                 break
             }
 
+            // Progress is reported cumulatively for the whole batch, not reset per item.
+            let (baseFiles, baseDirs, baseBytes) = (totalFiles, totalDirs, totalBytes)
             do {
                 let result: SafeUnlinkResult = try await runOnIOQueue {
                     try? DarwinBridge.enterBackgroundIOMode()
@@ -436,9 +438,9 @@ public final class QuarantineManager: Sendable {
                                 PurgeProgressSnapshot(
                                     batchID: batchID,
                                     itemID: item.itemID,
-                                    filesDeleted: files,
-                                    dirsDeleted: dirs,
-                                    bytesFreed: bytes
+                                    filesDeleted: baseFiles &+ files,
+                                    dirsDeleted: baseDirs &+ dirs,
+                                    bytesFreed: baseBytes &+ bytes
                                 )
                             )
                         }
@@ -451,6 +453,15 @@ public final class QuarantineManager: Sendable {
 
                 if result.wasCancelled {
                     cancelled = true
+                    // A cancel mid-item leaves a half-deleted tree: it must never be restorable as if intact.
+                    if result.filesDeleted > 0 || result.dirsDeleted > 0 {
+                        itemsFailed += 1
+                        try await store.updateQuarantineItem(
+                            itemID: item.itemID,
+                            status: .failed,
+                            errorMessage: "Purge cancelled mid-item; contents partially deleted"
+                        )
+                    }
                     break
                 }
 
@@ -498,7 +509,7 @@ public final class QuarantineManager: Sendable {
                 _ = try? DarwinBridge.safeUnlinkSubtree(at: batchDir)
             }
             try await store.updateQuarantineBatchStatus(batchID: batchID, status: .purged)
-        } else if itemsPurged > 0 {
+        } else if itemsPurged > 0 || itemsFailed > 0 {
             try await store.updateQuarantineBatchStatus(batchID: batchID, status: .partiallyPurged)
         }
 
