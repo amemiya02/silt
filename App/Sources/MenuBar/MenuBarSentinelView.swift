@@ -23,8 +23,11 @@ struct MenuBarSentinelView: View {
         VStack(alignment: .leading, spacing: 14) {
             // Header
             HStack(spacing: 10) {
-                Image(systemName: state.isBelowFreeSpaceThreshold ? "externaldrive.badge.exclamationmark" : "internaldrive.fill")
-                    .font(.title3)
+                Image(state.isBelowFreeSpaceThreshold ? "MenuBarIconAlert" : "MenuBarIcon")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
                     .foregroundStyle(state.isBelowFreeSpaceThreshold ? .orange : Color.accentColor)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(state.volumeMetrics?.volumeName ?? "Macintosh HD")

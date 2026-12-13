@@ -8,7 +8,7 @@ struct SiltCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "silt",
         abstract: "APFS disk space radar and developer artifact reclamation tool for macOS.",
-        version: "0.1.0",
+        version: "0.1.1",
         subcommands: [
             ScanCommand.self,
             ReclaimCommand.self,

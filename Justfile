@@ -62,7 +62,7 @@ lint: build
     @if command -v swiftlint >/dev/null 2>&1; then swiftlint lint --quiet; else echo "swiftlint not installed (skipping optional lint)"; fi
 
 # Build release Silt.app and create a compressed macOS DMG installer
-package-dmg version="0.1.0": generate-app
+package-dmg version="0.1.1": generate-app
     xcodebuild \
         -project App/Silt.xcodeproj \
         -scheme Silt \
@@ -84,13 +84,13 @@ package-dmg version="0.1.0": generate-app
     @echo "Created build/Silt-{{version}}.dmg"
 
 # Alias for package-dmg
-dmg version="0.1.0": (package-dmg version)
+dmg version="0.1.1": (package-dmg version)
 
 # Remove build outputs and generated Xcode project
 clean:
     swift package clean
     rm -rf App/Silt.xcodeproj build
 
-# Re-render the app icon (docs/assets/icon.png + AppIcon.appiconset) from scripts/render-icon.swift
+# Re-render the app icon and menu bar template icons from scripts/render-icon.swift
 icon:
     scripts/make-appiconset.sh

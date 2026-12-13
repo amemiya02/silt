@@ -1,12 +1,12 @@
 #!/usr/bin/env swift
-// Renders the Silt app icon (1024×1024 master) with CoreGraphics.
-// Usage: swift scripts/render-icon.swift <output.png>   (or: just icon)
-// Concept: a sonar ping sweeping down through layered sediment — "silt" settling on your disk.
+// Renders Silt's macOS App Icon (1024×1024) and Menu Bar template icons with CoreGraphics.
+// Usage:
+//   swift scripts/render-icon.swift <output.png>                     (1024×1024 App Icon)
+//   swift scripts/render-icon.swift --menubar <output.png> <px>      (Menu Bar template icon)
+//   swift scripts/render-icon.swift --menubar-alert <output.png> <px> (Low-space alert template icon)
+// Concept: "Strata S" — geometric S split at 45° into clear reclaimed headroom and settled silt.
 import AppKit
 import CoreGraphics
-
-let size: CGFloat = 1024
-let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon-1024.png"
 
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(
@@ -18,119 +18,228 @@ func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
 }
 
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
-let ctx = CGContext(
-    data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
-    space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-)!
-// Work in top-left coordinates.
-ctx.translateBy(x: 0, y: size)
-ctx.scaleBy(x: 1, y: -1)
 
-// macOS icon grid: 824pt body centred in the 1024 canvas.
-let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-let squircle = CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
-
-// Drop shadow.
-ctx.saveGState()
-ctx.setShadow(offset: CGSize(width: 0, height: 14), blur: 28, color: rgb(0x000000, 0.35))
-ctx.addPath(squircle)
-ctx.setFillColor(rgb(0x0B1B33))
-ctx.fillPath()
-ctx.restoreGState()
-
-ctx.saveGState()
-ctx.addPath(squircle)
-ctx.clip()
-
-// Deep-water background.
-let bg = CGGradient(colorsSpace: space, colors: [rgb(0x0A1730), rgb(0x0E3550), rgb(0x115E6B)] as CFArray, locations: [0, 0.55, 1])!
-ctx.drawLinearGradient(bg, start: CGPoint(x: 512, y: 100), end: CGPoint(x: 512, y: 924), options: [])
-
-// Sediment strata: wavy bands, lightest on top, settling darker toward the bottom.
-struct Band { let top: CGFloat; let amp: CGFloat; let phase: CGFloat; let a: UInt32; let b: UInt32 }
-let bands = [
-    Band(top: 560, amp: 22, phase: 0.0, a: 0xF4D9A6, b: 0xE6BF7E),
-    Band(top: 640, amp: 18, phase: 1.3, a: 0xE2A75C, b: 0xD08D45),
-    Band(top: 716, amp: 15, phase: 2.4, a: 0xC2703F, b: 0xA95A33),
-    Band(top: 790, amp: 12, phase: 3.3, a: 0x8A4630, b: 0x6E3627),
-    Band(top: 858, amp: 9, phase: 4.1, a: 0x4E2A24, b: 0x3A201D),
-]
-func wave(_ band: Band, _ x: CGFloat) -> CGFloat {
-    band.top + band.amp * sin((x / 824) * 2 * .pi * 1.15 + band.phase)
+func makeContext(width: Int, height: Int) -> CGContext {
+    let ctx = CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )!
+    // Work in top-left coordinates.
+    ctx.translateBy(x: 0, y: CGFloat(height))
+    ctx.scaleBy(x: 1, y: -1)
+    return ctx
 }
-func crestPath(_ band: Band) -> CGMutablePath {
-    let p = CGMutablePath()
-    p.move(to: CGPoint(x: 0, y: wave(band, 0)))
-    var x: CGFloat = 4
-    while x <= size { p.addLine(to: CGPoint(x: x, y: wave(band, x))); x += 4 }
-    return p
+
+/// Constructs the two exact 180°-symmetric "Strata S" paths mapped from the 256×256 SVG master grid.
+func strataSPaths(
+    bar: CGFloat, rOut: CGFloat, cx1: CGFloat, prowR: CGFloat,
+    scale: CGFloat, centerX: CGFloat, centerY: CGFloat
+) -> (CGPath, CGPath) {
+    let originX = centerX - 128 * scale
+    let originY = centerY - 128 * scale
+    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+        CGPoint(x: originX + x * scale, y: originY + y * scale)
+    }
+
+    let rIn = rOut - bar
+    let yMidTop = 128.0 - bar / 2.0
+    let yMidBot = 128.0 + bar / 2.0
+    let cy1 = yMidBot - rOut
+    let yTopOut = cy1 - rOut
+    let yTopIn = cy1 - rIn
+    let prowRIn = prowR - bar
+
+    let cx2 = 256.0 - cx1
+    let cy2 = 256.0 - cy1
+    let yBotIn = cy2 + rIn
+    let yBotOut = cy2 + rOut
+    let prowL = 256.0 - prowR
+    let prowLIn = 256.0 - prowRIn
+
+    let upper = CGMutablePath()
+    upper.move(to: pt(prowR, yTopOut))
+    upper.addLine(to: pt(cx1, yTopOut))
+    upper.addArc(center: pt(cx1, cy1), radius: rOut * scale, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: true)
+    upper.addLine(to: pt(cx1 + bar, yMidTop))
+    upper.addLine(to: pt(cx1, yMidTop))
+    upper.addArc(center: pt(cx1, cy1), radius: rIn * scale, startAngle: .pi / 2, endAngle: -.pi / 2, clockwise: false)
+    upper.addLine(to: pt(prowRIn, yTopIn))
+    upper.closeSubpath()
+
+    let lower = CGMutablePath()
+    lower.move(to: pt(prowL, yBotOut))
+    lower.addLine(to: pt(cx2, yBotOut))
+    lower.addArc(center: pt(cx2, cy2), radius: rOut * scale, startAngle: .pi / 2, endAngle: -.pi / 2, clockwise: true)
+    lower.addLine(to: pt(cx2 - bar, yMidBot))
+    lower.addLine(to: pt(cx2, yMidBot))
+    lower.addArc(center: pt(cx2, cy2), radius: rIn * scale, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: false)
+    lower.addLine(to: pt(prowLIn, yBotIn))
+    lower.closeSubpath()
+
+    return (upper, lower)
 }
-for band in bands {
-    let fill = crestPath(band)
-    fill.addLine(to: CGPoint(x: size, y: size))
-    fill.addLine(to: CGPoint(x: 0, y: size))
-    fill.closeSubpath()
+
+func savePNG(_ ctx: CGContext, to path: String) {
+    let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path))
+    print("wrote \(path)")
+}
+
+func renderAppIcon(to out: String) {
+    let size: CGFloat = 1024
+    let ctx = makeContext(width: Int(size), height: Int(size))
+
+    // macOS icon grid: 824pt body centred in the 1024 canvas.
+    let body = CGRect(x: 100, y: 100, width: 824, height: 824)
+    let squircle = CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
+
+    // Subtle macOS icon drop shadow.
     ctx.saveGState()
-    ctx.addPath(fill)
-    ctx.clip()
-    let g = CGGradient(colorsSpace: space, colors: [rgb(band.a), rgb(band.b)] as CFArray, locations: [0, 1])!
-    ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: band.top - band.amp), end: CGPoint(x: 0, y: band.top + 90), options: [.drawsAfterEndLocation])
+    ctx.setShadow(offset: CGSize(width: 0, height: 14), blur: 28, color: rgb(0x000000, 0.34))
+    ctx.addPath(squircle)
+    ctx.setFillColor(rgb(0x0D1B2A))
+    ctx.fillPath()
     ctx.restoreGState()
-    // Thin highlight along each layer's crest.
-    ctx.addPath(crestPath(band))
-    ctx.setStrokeColor(rgb(0xFFFFFF, 0.18))
-    ctx.setLineWidth(3)
+
+    ctx.saveGState()
+    ctx.addPath(squircle)
+    ctx.clip()
+
+    // Deep Basin Slate vertical depth.
+    let bg = CGGradient(
+        colorsSpace: space,
+        colors: [rgb(0x112538), rgb(0x0D1B2A), rgb(0x09131F)] as CFArray,
+        locations: [0, 0.55, 1]
+    )!
+    ctx.drawLinearGradient(bg, start: CGPoint(x: 512, y: 100), end: CGPoint(x: 512, y: 924), options: [])
+
+    // Irradiation-compensated dark-background Strata S master (matches docs/brand/masters/silt-symbol-on-dark.svg).
+    let scale: CGFloat = 2.40
+    let (upperPath, lowerPath) = strataSPaths(
+        bar: 40.0, rOut: 63.5, cx1: 91.5, prowR: 217.0,
+        scale: scale, centerX: 512, centerY: 512
+    )
+
+    let originY = 512 - 128 * scale
+    func yPt(_ y: CGFloat) -> CGPoint { CGPoint(x: 512, y: originY + y * scale) }
+
+    // Soft elevation shadow beneath Strata S.
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: 10), blur: 22, color: rgb(0x000000, 0.32))
+    ctx.addPath(upperPath)
+    ctx.setFillColor(rgb(0x45C4E0))
+    ctx.fillPath()
+    ctx.addPath(lowerPath)
+    ctx.setFillColor(rgb(0xE5A95C))
+    ctx.fillPath()
+    ctx.restoreGState()
+
+    // Upper Stratum — Radar Cyan (#45C4E0) with subtle vertical falloff.
+    ctx.saveGState()
+    ctx.addPath(upperPath)
+    ctx.clip()
+    let upperGrad = CGGradient(
+        colorsSpace: space,
+        colors: [rgb(0x56D2EC), rgb(0x45C4E0), rgb(0x31B0CE)] as CFArray,
+        locations: [0, 0.5, 1]
+    )!
+    ctx.drawLinearGradient(upperGrad, start: yPt(21), end: yPt(148), options: [])
+    ctx.restoreGState()
+
+    // Lower Stratum — Mineral Sand (#E5A95C) with subtle vertical falloff.
+    ctx.saveGState()
+    ctx.addPath(lowerPath)
+    ctx.clip()
+    let lowerGrad = CGGradient(
+        colorsSpace: space,
+        colors: [rgb(0xEEB76E), rgb(0xE5A95C), rgb(0xD29044)] as CFArray,
+        locations: [0, 0.5, 1]
+    )!
+    ctx.drawLinearGradient(lowerGrad, start: yPt(108), end: yPt(235), options: [])
+    ctx.restoreGState()
+
+    // Subtle top ambient rim highlight inside squircle.
+    let rim = CGGradient(
+        colorsSpace: space,
+        colors: [rgb(0xFFFFFF, 0.07), rgb(0xFFFFFF, 0)] as CFArray,
+        locations: [0, 1]
+    )!
+    ctx.drawLinearGradient(rim, start: CGPoint(x: 512, y: 100), end: CGPoint(x: 512, y: 340), options: [])
+    ctx.restoreGState()
+
+    // Crisp macOS hairline outer border.
+    ctx.addPath(squircle)
+    ctx.setStrokeColor(rgb(0xFFFFFF, 0.11))
+    ctx.setLineWidth(2)
     ctx.strokePath()
+
+    savePNG(ctx, to: out)
 }
 
-// Sonar ping: concentric arcs radiating downward from an emitter near the top.
-let origin = CGPoint(x: 512, y: 250)
-ctx.setLineCap(.round)
-for (i, r) in [CGFloat(105), 190, 275].enumerated() {
-    ctx.addArc(center: origin, radius: r, startAngle: .pi * 0.24, endAngle: .pi * 0.76, clockwise: false)
-    ctx.setStrokeColor(rgb(0x6FF2DD, 0.95 - CGFloat(i) * 0.25))
-    ctx.setLineWidth(28 - CGFloat(i) * 5)
-    ctx.strokePath()
+func renderMenuBarIcon(to out: String, pixels: Int, alert: Bool) {
+    let px = CGFloat(pixels)
+    let ctx = makeContext(width: pixels, height: pixels)
+
+    // Standard macOS 18×18 pt menu bar icon canvas: keep optical mark height at 14.4 pt (80% of canvas)
+    // so it aligns harmoniously beside native Apple Wi-Fi, Battery, and Control Center icons.
+    // Uses the small-size optical cut geometry (matches docs/brand/masters/silt-symbol-small.svg):
+    // art height on 256 grid = 226 (y = 15..241), wider 45° channel (25.5 units) & open counters!
+    let ptScale = px / 18.0
+    let markHeightPt: CGFloat = alert ? 13.2 : 14.4
+    let svgScale = (markHeightPt * ptScale) / 226.0
+    let cx = (alert ? 7.8 : 9.0) * ptScale
+    let cy = (alert ? 8.2 : 9.0) * ptScale
+
+    let (upperPath, lowerPath) = strataSPaths(
+        bar: 42.0, rOut: 67.0, cx1: 89.0, prowR: 224.0,
+        scale: svgScale, centerX: cx, centerY: cy
+    )
+
+    ctx.setFillColor(rgb(0x000000, 1.0))
+    ctx.addPath(upperPath)
+    ctx.addPath(lowerPath)
+    ctx.fillPath()
+
+    if alert {
+        // Low free-space alert badge tucked cleanly in bottom-right without fragmenting the S.
+        let bx = 14.6 * ptScale
+        let by = 14.5 * ptScale
+        let haloR = 3.65 * ptScale
+        let badgeR = 2.85 * ptScale
+
+        ctx.saveGState()
+        ctx.setBlendMode(.clear)
+        ctx.addEllipse(in: CGRect(x: bx - haloR, y: by - haloR, width: haloR * 2, height: haloR * 2))
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        ctx.setFillColor(rgb(0x000000, 1.0))
+        ctx.addEllipse(in: CGRect(x: bx - badgeR, y: by - badgeR, width: badgeR * 2, height: badgeR * 2))
+        ctx.fillPath()
+
+        // Crisp negative-space '!' punched cleanly through the badge.
+        ctx.saveGState()
+        ctx.setBlendMode(.clear)
+        let stemW = 1.0 * ptScale
+        let stemH = 2.15 * ptScale
+        let stemRect = CGRect(x: bx - stemW / 2, y: by - 1.85 * ptScale, width: stemW, height: stemH)
+        let stemPath = CGPath(roundedRect: stemRect, cornerWidth: stemW / 2, cornerHeight: stemW / 2, transform: nil)
+        ctx.addPath(stemPath)
+        let dotR = 0.56 * ptScale
+        ctx.addEllipse(in: CGRect(x: bx - dotR, y: by + 0.85 * ptScale, width: dotR * 2, height: dotR * 2))
+        ctx.fillPath()
+        ctx.restoreGState()
+    }
+
+    savePNG(ctx, to: out)
 }
 
-// Sweep wedge.
-ctx.saveGState()
-let wedge = CGMutablePath()
-wedge.move(to: origin)
-wedge.addArc(center: origin, radius: 470, startAngle: .pi * 0.42, endAngle: .pi * 0.58, clockwise: false)
-wedge.closeSubpath()
-ctx.addPath(wedge)
-ctx.clip()
-let sweep = CGGradient(colorsSpace: space, colors: [rgb(0x6FF2DD, 0.42), rgb(0x6FF2DD, 0)] as CFArray, locations: [0, 1])!
-ctx.drawRadialGradient(sweep, startCenter: origin, startRadius: 0, endCenter: origin, endRadius: 470, options: [])
-ctx.restoreGState()
-
-// Emitter glow + core.
-let glow = CGGradient(colorsSpace: space, colors: [rgb(0xB8FFF3, 0.9), rgb(0x6FF2DD, 0)] as CFArray, locations: [0, 1])!
-ctx.drawRadialGradient(glow, startCenter: origin, startRadius: 0, endCenter: origin, endRadius: 90, options: [])
-ctx.addEllipse(in: CGRect(x: origin.x - 24, y: origin.y - 24, width: 48, height: 48))
-ctx.setFillColor(rgb(0xEFFFFB))
-ctx.fillPath()
-
-// Echo blip where the beam meets a buried layer: the reclaimable find.
-let blip = CGPoint(x: 512, y: wave(bands[1], 512) + 34)
-let blipGlow = CGGradient(colorsSpace: space, colors: [rgb(0xEFFFFB, 0.95), rgb(0x6FF2DD, 0)] as CFArray, locations: [0, 1])!
-ctx.drawRadialGradient(blipGlow, startCenter: blip, startRadius: 0, endCenter: blip, endRadius: 46, options: [])
-ctx.addEllipse(in: CGRect(x: blip.x - 13, y: blip.y - 13, width: 26, height: 26))
-ctx.setFillColor(rgb(0xEFFFFB))
-ctx.fillPath()
-
-// Top sheen for a subtle glassy edge.
-let sheen = CGGradient(colorsSpace: space, colors: [rgb(0xFFFFFF, 0.14), rgb(0xFFFFFF, 0)] as CFArray, locations: [0, 1])!
-ctx.drawLinearGradient(sheen, start: CGPoint(x: 512, y: 100), end: CGPoint(x: 512, y: 420), options: [])
-ctx.restoreGState()
-
-// Hairline border.
-ctx.addPath(squircle)
-ctx.setStrokeColor(rgb(0xFFFFFF, 0.10))
-ctx.setLineWidth(2)
-ctx.strokePath()
-
-let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
-print("wrote \(out)")
+let args = Array(CommandLine.arguments.dropFirst())
+if args.first == "--menubar", args.count >= 3, let px = Int(args[2]) {
+    renderMenuBarIcon(to: args[1], pixels: px, alert: false)
+} else if args.first == "--menubar-alert", args.count >= 3, let px = Int(args[2]) {
+    renderMenuBarIcon(to: args[1], pixels: px, alert: true)
+} else {
+    let out = args.first ?? "icon-1024.png"
+    renderAppIcon(to: out)
+}

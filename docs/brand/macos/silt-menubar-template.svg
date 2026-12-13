@@ -1,0 +1,7 @@
+<svg fill="#000000" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title"><title>Silt menu bar icon</title>
+  <title id="title">Silt logo symbol (small-size optical cut)</title>
+  <g id="symbol">
+    <path id="stratum-upper" fill="#000000" d="M 224 15 H 89 A 67 67 0 0 0 89 149 L 131 107 H 89 A 25 25 0 0 1 89 57 H 182 Z"/>
+    <path id="stratum-lower" fill="#000000" d="M 32 241 H 167 A 67 67 0 0 0 167 107 L 125 149 H 167 A 25 25 0 0 1 167 199 H 74 Z"/>
+  </g>
+</svg>

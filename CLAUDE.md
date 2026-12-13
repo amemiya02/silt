@@ -48,7 +48,7 @@ CI (`.github/workflows/ci.yml`, macos-15) fails if `TODO`, `FIXME`, or `fatalErr
 
 ## App icon & docs
 
-- The icon is drawn in code: `just icon` runs `scripts/render-icon.swift` and regenerates `docs/assets/icon.png` plus every `AppIcon.appiconset` size. Edit the script, not the PNGs.
+- The icon is drawn in code: `just icon` runs `scripts/render-icon.swift` and regenerates `docs/assets/icon.png`, every `AppIcon.appiconset` size, and the `MenuBarIcon` / `MenuBarIconAlert` template imagesets. Edit the script, not the PNGs.
 - README screenshots in `docs/screenshots/` were taken against a synthetic home: `CFFIXED_USER_HOME=<dir>` redirects `NSHomeDirectory()` (and so the store, quarantine and scan root) for both the app binary and the CLI. `-SiltSelectedTab "<tab rawValue>"` and `-AppleLanguages "(zh-Hans)"` pick the tab and language. Keep `README.md` and `README.zh-CN.md` in sync.
 
 ## Core pipeline (spans several files)

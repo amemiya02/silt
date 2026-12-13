@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 384" width="384" height="384" role="img" aria-labelledby="title">
+  <title id="title">Silt stacked logo (dark background)</title>
+  <g id="symbol" transform="translate(92.2 19.6) scale(0.78)">
+    <path id="stratum-upper" fill="#45C4E0" d="M 217 21 H 91.5 A 63.5 63.5 0 0 0 91.5 148 L 131.5 108 H 91.5 A 23.5 23.5 0 0 1 91.5 61 H 177 Z"/>
+    <path id="stratum-lower" fill="#E5A95C" d="M 39 235 H 164.5 A 63.5 63.5 0 0 0 164.5 108 L 124.5 148 H 164.5 A 23.5 23.5 0 0 1 164.5 195 H 79 Z"/>
+  </g>
+  <g transform="translate(99.2 206.6) scale(0.66)">
+  <g id="wordmark" fill="#FFFFFF">
+    <path id="glyph-S" d="M 98 86 L 73 90 C 71 78 63 71 51 71 C 38 71 30 77 30 88 C 30 98 38 104 53.1 108 L 68 112 C 92 118 104 133 104 157 C 104 187 83 205 52 205 C 20 205 2 188 0 162 L 26 158 C 28 174 38 183 53 183 C 68 183 78 175 78 161 C 78 149 70 143 52.9 138 L 38 134 C 15 128 4 114 4 91 C 4 65 24 49 52 49 C 78 49 94 63 98 86 Z"/>
+    <path id="glyph-i-dot" d="M 126 50 H 147.2 A 2 2 0 0 1 149.2 52 V 73.2 A 2 2 0 0 1 147.2 75.2 H 126 A 2 2 0 0 1 124 73.2 V 52 A 2 2 0 0 1 126 50 Z"/>
+    <path id="glyph-i-stem" d="M 126 96 H 147.2 A 2 2 0 0 1 149.2 98 V 200 A 2 2 0 0 1 147.2 202 H 126 A 2 2 0 0 1 124 200 V 98 A 2 2 0 0 1 126 96 Z"/>
+    <path id="glyph-l" d="M 176.2 46 H 197.4 A 2 2 0 0 1 199.4 48 V 200 A 2 2 0 0 1 197.4 202 H 176.2 A 2 2 0 0 1 174.2 200 V 48 A 2 2 0 0 1 176.2 46 Z"/>
+    <path id="glyph-t" d="M 229.2 64 H 254.4 V 96 H 278.4 V 116.6 H 254.4 V 166 C 254.4 178 259.4 182 270.4 182 H 279.4 V 203 H 264.4 C 241.2 203 229.2 191 229.2 167 V 116.6 H 214.2 V 96 H 229.2 Z"/>
+  </g>
+  </g>
+</svg>

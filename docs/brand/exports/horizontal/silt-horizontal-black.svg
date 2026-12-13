@@ -1,0 +1,14 @@
+<svg fill="#000000" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 256" width="552" height="256" role="img" aria-labelledby="title"><title>Silt logo</title>
+  <title id="title">Silt horizontal logo</title>
+  <g id="symbol" transform="translate(8.7 28.7) scale(0.76)">
+    <path id="stratum-upper" fill="#000000" d="M 218 21 H 92 A 64 64 0 0 0 92 149 L 134 107 H 92 A 22 22 0 0 1 92 63 H 176 Z"/>
+    <path id="stratum-lower" fill="#000000" d="M 38 235 H 164 A 64 64 0 0 0 164 107 L 122 149 H 164 A 22 22 0 0 1 164 193 H 80 Z"/>
+  </g>
+  <g id="wordmark" fill="#000000">
+    <path id="glyph-S" d="M 334 86 L 309 90 C 307 78 299 71 287 71 C 274 71 266 77 266 88 C 266 98 274 104 289.1 108 L 304 112 C 328 118 340 133 340 157 C 340 187 319 205 288 205 C 256 205 238 188 236 162 L 262 158 C 264 174 274 183 289 183 C 304 183 314 175 314 161 C 314 149 306 143 288.9 138 L 274 134 C 251 128 240 114 240 91 C 240 65 260 49 288 49 C 314 49 330 63 334 86 Z"/>
+    <path id="glyph-i-dot" d="M 362 50 H 384 A 2 2 0 0 1 386 52 V 74 A 2 2 0 0 1 384 76 H 362 A 2 2 0 0 1 360 74 V 52 A 2 2 0 0 1 362 50 Z"/>
+    <path id="glyph-i-stem" d="M 362 96 H 384 A 2 2 0 0 1 386 98 V 200 A 2 2 0 0 1 384 202 H 362 A 2 2 0 0 1 360 200 V 98 A 2 2 0 0 1 362 96 Z"/>
+    <path id="glyph-l" d="M 413 46 H 435 A 2 2 0 0 1 437 48 V 200 A 2 2 0 0 1 435 202 H 413 A 2 2 0 0 1 411 200 V 48 A 2 2 0 0 1 413 46 Z"/>
+    <path id="glyph-t" d="M 466 64 H 492 V 96 H 516 V 117 H 492 V 166 C 492 178 497 182 508 182 H 517 V 203 H 502 C 478 203 466 191 466 167 V 117 H 451 V 96 H 466 Z"/>
+  </g>
+</svg>

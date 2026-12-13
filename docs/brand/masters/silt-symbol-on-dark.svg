@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Silt logo symbol (dark background)</title>
+  <g id="symbol">
+    <path id="stratum-upper" fill="#45C4E0" d="M 217 21 H 91.5 A 63.5 63.5 0 0 0 91.5 148 L 131.5 108 H 91.5 A 23.5 23.5 0 0 1 91.5 61 H 177 Z"/>
+    <path id="stratum-lower" fill="#E5A95C" d="M 39 235 H 164.5 A 63.5 63.5 0 0 0 164.5 108 L 124.5 148 H 164.5 A 23.5 23.5 0 0 1 164.5 195 H 79 Z"/>
+  </g>
+</svg>

@@ -29,7 +29,8 @@ struct SiltApp: App {
             Label {
                 Text("Silt")
             } icon: {
-                Image(systemName: state.isBelowFreeSpaceThreshold ? "externaldrive.badge.exclamationmark" : "internaldrive")
+                Image(state.isBelowFreeSpaceThreshold ? "MenuBarIconAlert" : "MenuBarIcon")
+                    .renderingMode(.template)
             }
             // The status item label lives for the whole app lifetime, so it hosts the reopen hook.
             .onReceive(NotificationCenter.default.publisher(for: SiltAppDelegate.openWorkbenchNotification)) { _ in
