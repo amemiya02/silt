@@ -211,6 +211,16 @@
         }
       }
     },
+    "4. After updating Silt, if it is already toggled on, select it, click \"−\" to remove it, \"+\" to re-add Silt, and relaunch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. 更新 Silt 后，如果开关已显示打开，请先选中 Silt 并点击「−」移除，再点击「+」重新添加并重启应用。"
+          }
+        }
+      }
+    },
     "APFS Physical Telemetry": {
       "localizations": {
         "zh-Hans": {
@@ -605,6 +615,16 @@
         }
       }
     },
+    "Dismiss banner for this session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次会话中隐藏此提示"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "zh-Hans": {
@@ -923,6 +943,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "菜单栏监测"
+          }
+        }
+      }
+    },
+    "Metal-accelerated treemap of APFS physical allocation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Metal 加速展示 APFS 物理空间占用的矩形树图"
           }
         }
       }

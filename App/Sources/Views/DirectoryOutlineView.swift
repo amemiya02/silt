@@ -24,9 +24,11 @@ struct DirectoryOutlineView: View {
                     }
                 }
                 Spacer()
-                Text("Press Space for Quick Look • Right-click for actions")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                if state.arena != nil {
+                    Text("Press Space for Quick Look • Right-click for actions")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
@@ -42,16 +44,20 @@ struct DirectoryOutlineView: View {
                         Task { await state.quarantineSinglePath(path, physicalBytes: bytes) }
                     }
                 )
+            } else if state.isScanning {
+                ScanProgressPlaceholderView(
+                    title: "Scanning Directory Tree…",
+                    progress: state.scanProgress
+                )
             } else {
                 ContentUnavailableView {
-                    Label(state.isScanning ? "Scanning Directory Tree…" : "No Directory Tree Loaded", systemImage: "list.bullet.indent")
+                    Label("No Directory Tree Loaded", systemImage: "list.bullet.indent")
                 } description: {
                     Text("Start a scan to explore directories sorted by physical APFS blocks.")
                 } actions: {
-                    if !state.isScanning {
-                        Button("Start Scan") { state.startScan() }
-                    }
+                    Button("Start Scan") { state.startScan() }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }

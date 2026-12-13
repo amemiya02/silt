@@ -55,24 +55,10 @@ struct SmartReclaimView: View {
             Divider()
 
             if state.isScanning && state.ruleHits.isEmpty {
-                VStack(spacing: 12) {
-                    ProgressView()
-                        .controlSize(.large)
-                    if let prog = state.scanProgress {
-                        Text("Scanned \(prog.filesScanned) files • \(ByteFormatter.format(prog.physicalBytesScanned)) physical")
-                            .font(.callout.monospacedDigit())
-                        Text(prog.currentDirectory)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.head)
-                            .frame(maxWidth: 480)
-                    } else {
-                        Text("Enumerating directory trees on NVMe worker pool…")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ScanProgressPlaceholderView(
+                    title: "Scanning APFS metadata via getattrlistbulk…",
+                    progress: state.scanProgress
+                )
             } else if groups.isEmpty {
                 ContentUnavailableView {
                     Label("No Matching Artifacts", systemImage: "checkmark.seal")
@@ -81,6 +67,7 @@ struct SmartReclaimView: View {
                 } actions: {
                     Button("Rescan") { state.startScan() }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     // Each card must be its own lazy row. A plain VStack per ecosystem made every

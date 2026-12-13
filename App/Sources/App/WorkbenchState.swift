@@ -53,6 +53,7 @@ public final class WorkbenchState {
     public var volumeMetrics: APFSVolumeMetrics?
     public var fdaStatus: FullDiskAccessStatus = .unknown
     public var showFDASheet: Bool = false
+    public var fdaBannerDismissed: Bool = false
     public var lastScanSummaryText: String = String(localized: "Ready to scan")
     public var reclaimablePhysicalTotal: UInt64 = 0
     public var safeStaleReclaimableTotal: UInt64 = 0

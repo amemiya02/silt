@@ -22,8 +22,8 @@ struct WorkbenchShellView: View {
             }
         } detail: {
             VStack(spacing: 0) {
-                // Live Full Disk Access Banner when denied
-                if state.fdaStatus == .denied {
+                // Live Full Disk Access Banner when denied (dismissible since FDA is optional)
+                if state.fdaStatus == .denied && !state.fdaBannerDismissed {
                     FDABannerView(state: state)
                 }
 
@@ -73,7 +73,7 @@ struct WorkbenchShellView: View {
                         QuarantineAuditView(state: state)
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .searchable(text: $state.searchQuery, placement: .toolbar, prompt: "Filter rules, paths, or audit log")

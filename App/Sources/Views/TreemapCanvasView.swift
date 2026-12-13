@@ -25,34 +25,45 @@ struct TreemapCanvasView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Animated Breadcrumb & Metrics Header
-            HStack(spacing: 8) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 4) {
-                        ForEach(Array(state.treemapBreadcrumbs.enumerated()), id: \.element.index) { offset, crumb in
-                            if offset > 0 {
-                                Image(systemName: "chevron.right")
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
-                            }
-                            Button {
-                                withAnimation(.snappy(duration: 0.22)) {
-                                    state.drillDownTreemap(to: crumb.index)
+            HStack(spacing: 12) {
+                if state.arena == nil || state.treemapBreadcrumbs.isEmpty {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Space Radar")
+                            .font(.title2.weight(.semibold))
+                        Text("Metal-accelerated treemap of APFS physical allocation")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 4) {
+                            ForEach(Array(state.treemapBreadcrumbs.enumerated()), id: \.element.index) { offset, crumb in
+                                if offset > 0 {
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
                                 }
-                            } label: {
-                                Text(crumb.name)
-                                    .font(.callout.weight(offset == state.treemapBreadcrumbs.count - 1 ? .semibold : .regular))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(
-                                        offset == state.treemapBreadcrumbs.count - 1
-                                            ? Color.accentColor.opacity(0.16)
-                                            : Color.secondary.opacity(0.10),
-                                        in: Capsule()
-                                    )
+                                Button {
+                                    withAnimation(.snappy(duration: 0.22)) {
+                                        state.drillDownTreemap(to: crumb.index)
+                                    }
+                                } label: {
+                                    Text(crumb.name)
+                                        .font(.callout.weight(offset == state.treemapBreadcrumbs.count - 1 ? .semibold : .regular))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(
+                                            offset == state.treemapBreadcrumbs.count - 1
+                                                ? Color.accentColor.opacity(0.16)
+                                                : Color.secondary.opacity(0.10),
+                                            in: Capsule()
+                                        )
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer()
@@ -62,27 +73,33 @@ struct TreemapCanvasView: View {
                     Text("\(ByteFormatter.format(current.physicalBytes)) physical • \(current.subtreeFileCount) files")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
-                }
 
-                Text("Click folder to zoom • Space for Quick Look")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    Text("Click folder to zoom • Space for Quick Look")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
             .background(.bar)
 
             Divider()
 
             if state.arena == nil {
-                ContentUnavailableView {
-                    Label(state.isScanning ? "Building Space Radar…" : "No Scan Data Loaded", systemImage: "square.grid.3x3")
-                } description: {
-                    Text(state.isScanning ? "Computing APFS physical footprints on background workers." : "Run a scan to visualize disk space distribution with Metal acceleration.")
-                } actions: {
-                    if !state.isScanning {
+                if state.isScanning {
+                    ScanProgressPlaceholderView(
+                        title: "Building Space Radar…",
+                        progress: state.scanProgress
+                    )
+                } else {
+                    ContentUnavailableView {
+                        Label("No Scan Data Loaded", systemImage: "square.grid.3x3")
+                    } description: {
+                        Text("Run a scan to visualize disk space distribution with Metal acceleration.")
+                    } actions: {
                         Button("Start Scan") { state.startScan() }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
                 GeometryReader { proxy in

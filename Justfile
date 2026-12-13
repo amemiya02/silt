@@ -62,7 +62,7 @@ lint: build
     @if command -v swiftlint >/dev/null 2>&1; then swiftlint lint --quiet; else echo "swiftlint not installed (skipping optional lint)"; fi
 
 # Build release Silt.app and create a compressed macOS DMG installer
-package-dmg version="0.1.1": generate-app
+package-dmg version="0.1.2": generate-app
     xcodebuild \
         -project App/Silt.xcodeproj \
         -scheme Silt \
@@ -84,7 +84,7 @@ package-dmg version="0.1.1": generate-app
     @echo "Created build/Silt-{{version}}.dmg"
 
 # Alias for package-dmg
-dmg version="0.1.1": (package-dmg version)
+dmg version="0.1.2": (package-dmg version)
 
 # Remove build outputs and generated Xcode project
 clean:

@@ -5,32 +5,46 @@ struct FDABannerView: View {
     @Bindable var state: WorkbenchState
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "hand.raised.shield.fill")
-                .font(.title3)
-                .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Full Disk Access Not Yet Granted")
-                    .font(.callout.weight(.semibold))
-                Text("Until then, scans skip Desktop, Documents, Downloads, iCloud Drive and app containers to avoid permission prompts. Pick one as the scan folder to include it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button("Setup Guide") {
-                state.showFDASheet = true
-            }
-            .controlSize(.small)
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "lock.shield.fill")
+                    .font(.title3)
+                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Full Disk Access Not Yet Granted")
+                        .font(.callout.weight(.semibold))
+                    Text("Until then, scans skip Desktop, Documents, Downloads, iCloud Drive and app containers to avoid permission prompts. Pick one as the scan folder to include it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Setup Guide") {
+                    state.showFDASheet = true
+                }
+                .controlSize(.small)
 
-            Button("Open System Settings") {
-                DesktopActions.openFullDiskAccessSettings()
+                Button("Open System Settings") {
+                    DesktopActions.openFullDiskAccessSettings()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+
+                Button {
+                    state.fdaBannerDismissed = true
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("Dismiss banner for this session")
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Color.orange.opacity(0.12))
+
+            Divider()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Color.orange.opacity(0.12))
     }
 }
 
@@ -71,6 +85,7 @@ struct OnboardingFDAView: View {
                 Text("1. Click \"Open System Settings\" below.")
                 Text("2. Locate Silt in Privacy & Security → Full Disk Access and toggle it on.")
                 Text("3. Return to Silt — status refreshes automatically when the window regains focus.")
+                Text("4. After updating Silt, if it is already toggled on, select it, click \"−\" to remove it, \"+\" to re-add Silt, and relaunch.")
             }
             .font(.callout)
             .foregroundStyle(.secondary)
@@ -98,7 +113,7 @@ struct OnboardingFDAView: View {
             }
         }
         .padding(24)
-        .frame(width: 520, height: 390)
+        .frame(width: 540, height: 435)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             state.refreshFDAStatus()
         }
